@@ -62,6 +62,19 @@ too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
 
+## 2026-12-01
+
+Tests `Tests/run.lua` (138 scenarios, 0 failed). Not tested in game yet.
+
+### Fixed
+- `WeakAuras/WeakAuras.lua`: `CreateTalentCache` raised "attempt to call a nil value" on each `SPELLS_CHANGED`
+  when `GetNumTalentTabs` was defined (by another addon: the Forever client has neither function) but
+  `GetNumTalents` was not. `GetNumTalents` now falls back to a function that returns 0, like `GetNumTalentTabs`.
+
+### Changed (documents)
+- `WeakAuras/CHANGELOG.md`, `WeakAurasOptions/Changelog.lua`: 1.22.2 dated 2026-12-01.
+- `*/*.toc`: version 1.22.2. `CLASS_PACK_VERSION` stays 1.21.0: no pack changed.
+
 ## 2026-11-28
 
 Tests `Tests/run.lua` (138 scenarios, 0 failed). Not tested in game yet.

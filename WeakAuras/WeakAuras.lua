@@ -21,7 +21,7 @@ local SendChatMessage, UnitInBattleground, UnitInRaid, UnitInParty, GetTime
 local CreateFrame, IsShiftKeyDown, GetScreenWidth, GetScreenHeight, GetCursorPosition, UpdateAddOnCPUUsage, GetFrameCPUUsage, debugprofilestop
   = CreateFrame, IsShiftKeyDown, GetScreenWidth, GetScreenHeight, GetCursorPosition, UpdateAddOnCPUUsage, GetFrameCPUUsage, debugprofilestop
 local debugstack = debugstack
-local GetNumTalentTabs, GetNumTalents = GetNumTalentTabs or function() return 0 end, GetNumTalents
+local GetNumTalentTabs, GetNumTalents = GetNumTalentTabs or function() return 0 end, GetNumTalents or function() return 0 end
 local MAX_NUM_TALENTS = MAX_NUM_TALENTS or 20
 
 local ADDON_NAME = "WeakAuras"

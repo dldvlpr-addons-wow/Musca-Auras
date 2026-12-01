@@ -1,3 +1,12 @@
+# Musca Auras 1.22.2 (2026-12-01)
+
+Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
+
+## Fixed
+
+- No more repeated "attempt to call a nil value" error at login and when spells or talents change, when another
+  addon defines `GetNumTalentTabs`.
+
 # Musca Auras 1.22.1 (2026-11-28)
 
 Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
