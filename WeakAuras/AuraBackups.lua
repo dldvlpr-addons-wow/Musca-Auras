@@ -67,9 +67,13 @@ end
 
 -- The UI reloads at once, so the copy becomes the aura list of the next login.
 function Private.RestoreBackup(key, db)
-  local backups = Backups()
-  local displays = backups and backups:GetData(key)
-  if type(displays) ~= "table" then
+  local backups, reason = Backups()
+  if not backups then
+    return false, reason
+  end
+  -- A copy that can't be decompressed is refused like a missing one.
+  local ok, displays = pcall(backups.GetData, backups, key)
+  if not ok or type(displays) ~= "table" then
     return false
   end
   -- Saved custom data goes back into the old auras now, so the logout of the reload can't write it into the copy.
@@ -140,8 +144,15 @@ end
 -- Opens the import window on the deleted aura.
 function Private.RestoreDeletedAura(key)
   local deleted = DeletedAuras()
-  local copy = deleted and deleted:GetData(key)
-  if type(copy) ~= "table" or type(copy.export) ~= "string" then
+  local ok, copy = false, nil
+  if deleted then
+    ok, copy = pcall(deleted.GetData, deleted, key)
+    -- The open copy would stay in memory for the session.
+    if deleted.stores[key] then
+      pcall(deleted.stores[key].Close, deleted.stores[key])
+    end
+  end
+  if not ok or type(copy) ~= "table" or type(copy.export) ~= "string" then
     return false
   end
   local received = type(copy.tags) == "table" and Private.StringToTable(copy.export, true)

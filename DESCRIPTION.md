@@ -25,7 +25,12 @@ One click imports a complete set of auras for your class: buffs to keep up, proc
 
 ***
 
-## 🆕 New in 1.22
+## 🆕 New in 1.23
+
+- **Backups:** the **Backups** button of the `/wa` toolbar lists the daily copies of your auras and the auras you deleted recently. Restore a copy, or open a deleted aura in the import window.
+- **Revert to imported version:** right-click an aura in `/wa` to put back the version of its last import or update. The undo button reverts it.
+
+## Since 1.22
 
 - **Trigger names:** name a trigger, and the conditions show that name in place of "Trigger 2".
 - **Visible If:** a custom option can show only when another option has a chosen value.

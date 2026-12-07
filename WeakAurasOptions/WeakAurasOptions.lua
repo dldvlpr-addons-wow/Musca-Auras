@@ -678,6 +678,49 @@ StaticPopupDialogs["WEAKAURAS_REPLACE_CONFIRM"] = {
   preferredindex = 4,
 }
 
+StaticPopupDialogs["WEAKAURAS_CONFIRM_REVERT_IMPORTED"] = {
+  text = L["Revert \"%s\" to the version of its last import or update? Your changes since then are lost. Undo reverts it."],
+  button1 = L["Revert"],
+  button2 = L["Cancel"],
+  OnAccept = function(_, data)
+    -- A confirmation left open stays after the window closes in combat.
+    if InCombatLockdown() or not WeakAuras.IsOptionsOpen() then
+      WeakAuras.prettyPrint(L["The aura can't be reverted in combat or with the /wa window closed."])
+      return
+    end
+    local reverted = OptionsPrivate.Private.GetDataByUID(data.uid)
+    local records, skipped
+    if reverted then
+      records, skipped = OptionsPrivate.Private.RestoreImportedVersion(reverted)
+    end
+    if not records then
+      WeakAuras.prettyPrint(L["The imported version of this aura can't be read any more."])
+      return
+    end
+    if #skipped > 0 then
+      WeakAuras.prettyPrint(L["Kept as they are, without a readable imported version: %s"]:format(table.concat(skipped, ", ")))
+    end
+    for _, record in ipairs(records) do
+      local restored = OptionsPrivate.Private.GetDataByUID(record.uid)
+      if restored then
+        WeakAuras.UpdateThumbnail(restored)
+      end
+    end
+    OptionsPrivate.ResetMoverSizer()
+    if frame then
+      frame:FillOptions()
+    end
+  end,
+  showAlert = true,
+  whileDead = true,
+  preferredindex = 4,
+}
+
+function OptionsPrivate.AskRevertToImported(data)
+  if WeakAuras.IsImporting() then return end
+  StaticPopup_Show("WEAKAURAS_CONFIRM_REVERT_IMPORTED", data.id, nil, { uid = data.uid })
+end
+
 function OptionsPrivate.AskReplace()
   if WeakAuras.IsImporting() then return end
   local datas, selected = AurasToReplaceIn()

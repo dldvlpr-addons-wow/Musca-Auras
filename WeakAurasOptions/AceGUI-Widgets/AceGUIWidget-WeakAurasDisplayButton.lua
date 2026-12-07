@@ -601,6 +601,8 @@ local function installClickCallbacks(self)
           LibDD:EasyMenu(OptionsPrivate.MultipleDisplayTooltipMenu(), WeakAuras_DropDownMenu, self.frame, 0, 0, "MENU");
         else
           UpdateClipboardMenuEntry(self.data);
+          self.revertMenuEntry.text = OptionsPrivate.Private.HasImportedVersion(self.data)
+            and L["Revert to imported version"] or nil
           LibDD:EasyMenu(self.menu, WeakAuras_DropDownMenu, self.frame, 0, 0, "MENU");
           if not(OptionsPrivate.IsDisplayPicked(self.data.id)) then
             if self.data.controlledChildren then
@@ -1009,6 +1011,15 @@ local function buildMenu(self)
     notCheckable = true,
     func = function() OptionsPrivate.ExportToTable(self.data.id) end
   });
+  -- The text is set at each right click: no text hides the entry while the aura has no imported version.
+  self.revertMenuEntry = {
+    notCheckable = true,
+    func = function()
+      LibDD:CloseDropDownMenus()
+      OptionsPrivate.AskRevertToImported(self.data)
+    end
+  }
+  tinsert(self.menu, self.revertMenuEntry);
 
   tinsert(self.menu, {
     text = " ",

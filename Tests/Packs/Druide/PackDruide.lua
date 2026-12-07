@@ -84,7 +84,6 @@ return Pack.Build({
     { name = "Mark of the Wild", aura = markOfTheWild, known = 1126, fading = 300 },
     { name = "Thorns", aura = thorns, known = 467, fading = 60 },
     { name = "Moonkin Form", aura = { 24858 }, known = 24858, gate = 0 },
-    { name = "Omen of Clarity", aura = { 16864 }, known = 16864 },
     { name = "LOW MANA", lowPower = 0, below = 20 },
   },
 })

@@ -10,7 +10,7 @@ return Pack.Build({
     { name = "Frost Nova", spell = 122 },
     { name = "Cone of Cold", spell = 120 },
     { name = "Blast Wave", spell = 11113 },
-    { name = "Arcane Blast", spell = 400574 },
+    { name = "Arcane Wrath", spell = 1326079 },
   },
   cooldowns = {
     { name = "Counterspell", spell = 2139 },

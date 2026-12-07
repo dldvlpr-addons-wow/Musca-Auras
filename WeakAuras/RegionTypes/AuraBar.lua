@@ -440,6 +440,11 @@ local barPrototype = {
           endProgress = max(-10, min(11, endProgress));
         end
 
+        -- Inverse bars (casts) give start > end: order them so the width is positive and the texture is drawn.
+        if (startProgress > endProgress) then
+          startProgress, endProgress = endProgress, startProgress
+        end
+
         if ((endProgress - startProgress) == 0) then
           extraTexture:Hide();
         else

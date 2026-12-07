@@ -1186,6 +1186,17 @@ function OptionsPrivate.CreateFrame()
   auraSetButton.frame:Show()
   auraSetButton:SetPoint("LEFT", replaceButton.frame, "RIGHT", toolbarGap, 0)
 
+  local backupsButton = AceGUI:Create("WeakAurasToolbarButton")
+  SizeToolbarButton(backupsButton)
+  backupsButton:SetTexture("Interface\\AddOns\\WeakAuras\\Media\\Textures\\reset")
+  backupsButton:SetCallback("OnClick", function()
+    frame:OpenBackups()
+  end)
+  backupsButton:SetTooltip(L["Backups"] .. "\n" .. L["Daily copies of your auras, and the auras you deleted recently."])
+  backupsButton.frame:SetParent(toolbarContainer)
+  backupsButton.frame:Show()
+  backupsButton:SetPoint("LEFT", auraSetButton.frame, "RIGHT", toolbarGap, 0)
+
   -- /wa mute from the toolbar. The state is read again at each show: the slash command changes it too.
   local muteToggle
   local function ReadMute()
@@ -1196,7 +1207,7 @@ function OptionsPrivate.CreateFrame()
   end)
   -- Every toggle, /wa mute typed while the window is open included, sets the box.
   hooksecurefunc(WeakAuras, "ToggleSoundsMuted", ReadMute)
-  muteToggle:SetPoint("LEFT", Style.classic and toggleSeparator or auraSetButton.frame, "RIGHT", toolbarGap, 0)
+  muteToggle:SetPoint("LEFT", Style.classic and toggleSeparator or backupsButton.frame, "RIGHT", toolbarGap, 0)
   ReadMute()
   muteToggle:HookScript("OnShow", function(check)
     ReadMute()
@@ -1980,6 +1991,80 @@ function OptionsPrivate.CreateFrame()
       AddPackButton(L[utilityPack.name], L[utilityPack.description], utilityPack.icon, function()
         WeakAuras.Import(utilityPack.data)
       end, OptionsPrivate.CountPackAuras(utilityPack.data))
+    end
+  end
+
+  -- The daily copies and the deleted auras of /wa backups and /wa deleted. The window closes in combat.
+  frame.OpenBackups = function(self)
+    self:ClearPicks()
+    self.dynamicTextCodesFrame:Hide()
+    self.pickedOption = "Backups"
+
+    container.frame:SetPoint("TOPLEFT", frame, "TOPRIGHT", -63 - WeakAuras.normalWidth * 340, -classicToolbarShift)
+    container:SetLayout("fill")
+    local border = AceGUI:Create("InlineGroup")
+    PaintInlineGroup(border, "raised")
+    border:SetLayout("Fill")
+    container:AddChild(border)
+
+    local containerScroll = AceGUI:Create("ScrollFrame")
+    SkinScrollFrame(containerScroll)
+    containerScroll:SetLayout("flow")
+    border:AddChild(containerScroll)
+
+    local function AddTitle(text)
+      local label = AceGUI:Create("Label")
+      PaintSectionTitle(label, text, 24)
+      containerScroll:AddChild(label)
+    end
+    local function AddText(text)
+      local label = AceGUI:Create("Label")
+      label:SetText(text)
+      label:SetFullWidth(true)
+      containerScroll:AddChild(label)
+    end
+    local function AddButton(title, description, icon, onClick)
+      local button = AceGUI:Create("WeakAurasNewButton")
+      button:SetTitle(title)
+      button:SetDescription(description)
+      button:SetIcon(icon)
+      button:SetClick(onClick)
+      containerScroll:AddChild(button)
+    end
+
+    AddTitle(L["Daily copies"])
+    local backups, reason = OptionsPrivate.Private.ListBackups()
+    if not backups then
+      AddText(tostring(reason))
+    elseif #backups == 0 then
+      AddText(L["No daily copy of your auras yet. One is taken after each login, once a day."])
+    else
+      AddText(L["A copy of all your auras is taken after each login, once a day. Restoring one replaces all your auras and reloads the UI."])
+      for _, backup in ipairs(backups) do
+        local day = date(nil, backup.timestamp)
+        AddButton((backup.auraCount == 1 and L["%s (1 aura)"] or L["%s (%d auras)"]):format(day, backup.auraCount),
+          L["Replaces all your auras with this copy"], "Interface\\Icons\\INV_Misc_PocketWatch_01", function()
+            StaticPopup_Show("WEAKAURAS_CONFIRM_RESTORE", day, backup.auraCount, backup.key)
+          end)
+      end
+    end
+
+    AddTitle(L["Deleted Auras"])
+    local deleted, days = OptionsPrivate.Private.ListDeletedAuras()
+    if not deleted then
+      AddText(tostring(days))
+    elseif #deleted == 0 then
+      AddText(L["No aura deleted in the last %d days."]:format(days))
+    else
+      AddText(L["Auras deleted in the last %d days. Restoring one opens the import window."]:format(days))
+      for _, aura in ipairs(deleted) do
+        AddButton(tostring(aura.id), L["Deleted on %s"]:format(date(nil, aura.timestamp)),
+          "Interface\\Icons\\Spell_Holy_Resurrection", function()
+            if not OptionsPrivate.Private.RestoreDeletedAura(aura.key) then
+              WeakAuras.prettyPrint(L["This deleted aura can't be read any more."])
+            end
+          end)
+      end
     end
   end
 

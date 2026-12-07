@@ -101,4 +101,18 @@ return function(test)
   assert(err == WeakAuras.UnitName("target"), "secret class changed the name")
   local readable = formatter("mouseover")
   assert(readable ~= WeakAuras.UnitName("mouseover"), "readable class colour lost")
+
+  -- Encounter: a secret boss GUID is not stored as a key, a readable one still is.
+  test.Units.DefineUnit("boss1", { guid = Secret.Wrap("Creature-0-boss1") })
+  test.Units.DefineUnit("boss2", { guid = "Creature-0-boss2" })
+  test.Frames.Fire("ENCOUNTER_START", 1084, "Onyxia", 1, 40)
+  ok, err = pcall(test.Environment.Advance, 2.5)
+  assert(ok, "boss GUIDs: " .. tostring(err))
+  local bossGuids = WeakAuras.CurrentEncounter and WeakAuras.CurrentEncounter.boss_guids
+  assert(bossGuids, "encounter table not created")
+  for guid in pairs(bossGuids) do
+    assert(not Secret.IsSecret(guid), "secret boss GUID stored as a key")
+  end
+  assert(bossGuids["Creature-0-boss2"], "readable boss GUID not stored")
+  test.Frames.Fire("ENCOUNTER_END", 1084, "Onyxia", 1, 40, 1)
 end

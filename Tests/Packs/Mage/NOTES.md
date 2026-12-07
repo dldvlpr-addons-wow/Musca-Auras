@@ -1,9 +1,9 @@
 # Pack Mage (Musca) — notes
 
-Fichiers : `PackMage.lua` (données, préfixe `mcMageV1`), `PackMage.txt` et `PackMageForeverAuras.txt` (chaînes encodées). Tous les IDs viennent de `Classes/Mage.md`.
+Fichiers : `PackMage.lua` (données, préfixe `mcMageV1`), `PackMage.txt` et `PackMageForeverAuras.txt` (chaînes encodées). Tous les IDs viennent de `Classes/Mage.md`, sauf Arcane Wrath (1326079 : retour joueur du 2026-12-06, ID du catalogue de sorts Forever du serveur MCP musca-auras).
 
 ## Contenu
-- Rotation : Fire Blast, Frost Nova, Cone of Cold, Blast Wave, Arcane Blast (rang 1 par talent).
+- Rotation : Fire Blast, Frost Nova, Cone of Cold, Blast Wave, Arcane Wrath (1326079, 6 s de recharge, sort de Forever ; retour joueur 2026-12-06). Arcane Blast, sans recharge, n'a plus d'icône : ses cumuls restent suivis par les segments.
 - Cooldowns : Counterspell, Blink, Ice Block, Evocation, Arcane Power, Combustion, Presence of Mind, Cold Snap, Ice Barrier, Fire Ward (543), Frost Ward (6143). Chaque sort ne se charge que s'il est appris (rang 1, repli par nom).
 - Buffs : Clearcasting, Missile Barrage, Fingers of Frost, Heating Up, Arcane Power, Combustion, Presence of Mind, Ice Block, Slow Fall (130), Armure (Frost, Ice, Mage Armor en une icône), Arcane Intellect. Ice Barrier, Fire Ward, Frost Ward et Mana Shield actifs : icône Defensives.
 - Debuffs cible : Winter's Chill et Fire Vulnerability (lueur dans la fenêtre de rafraîchissement, `dot`), Ignite, Pyroblast (DoT), Frostbolt (ralentissement), Polymorph.
@@ -30,7 +30,7 @@ Fichiers : `PackMage.lua` (données, préfixe `mcMageV1`), `PackMage.txt` et `Pa
 - Winter's Chill / Fire Vulnerability : lueur dans la fenêtre de rafraîchissement.
 - Aura Clearcasting (12536) au proc d'Arcane Concentration, en combat.
 - Debuffs cible (Ignite, Winter's Chill, Fire Vulnerability) : affichage et durée en combat.
-- Icône Arcane Blast (rang 1 par talent) : chargement conditionné à `spellknown`.
+- Icône Arcane Wrath : chargement conditionné à `spellknown` (rangs suivants reconnus par le nom, condition non exacte).
 - Rappels hors combat : Arcane Intellect, armure.
 
 ## Pack 1.11.0 (2026-10-18), à tester en jeu

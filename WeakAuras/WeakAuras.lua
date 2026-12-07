@@ -639,7 +639,7 @@ BINDING_NAME_WEAKAURASPRINTPROFILING = L["Print Profiling Results"]
 ---@field placementColors table<string, number[]>? border { r, g, b, a } of the placement boxes by kind, see EditModePlacement.lua
 local db;
 
-local CLASS_PACK_VERSION = "1.21.0"
+local CLASS_PACK_VERSION = "1.23.1"
 -- Version whose new features the "What's new" popup presents once, at the first login after the update.
 local WHATS_NEW_VERSION = "1.18.0"
 
@@ -1726,7 +1726,8 @@ local function CheckForPreviousEncounter()
     for i = 1, 10 do
       if (UnitExists ("boss" .. i)) then
         local guid = UnitGUID ("boss" .. i)
-        if (guid and db.CurrentEncounter.boss_guids [guid]) then
+        -- A boss GUID is secret in combat: it cannot index a table.
+        if (guid and not Private.IsSecret(guid) and db.CurrentEncounter.boss_guids [guid]) then
           -- we are in the same encounter
           WeakAuras.CurrentEncounter = db.CurrentEncounter
           return true
@@ -2057,7 +2058,7 @@ local function StoreBossGUIDs()
     for i = 1, 10 do
       if (UnitExists ("boss" .. i)) then
         local guid = UnitGUID ("boss" .. i)
-        if (guid) then
+        if (guid and not Private.IsSecret(guid)) then
           WeakAuras.CurrentEncounter.boss_guids [guid] = true
         end
       end
@@ -3139,7 +3140,15 @@ StaticPopupDialogs["WEAKAURAS_CONFIRM_RESTORE"] = {
   button1 = ACCEPT,
   button2 = CANCEL,
   OnAccept = function(self)
-    Private.RestoreBackup(self.data, db)
+    -- A confirmation left open can be accepted after the fight starts.
+    if InCombatLockdown() then
+      prettyPrint("The copy can't be restored in combat. Try again after the fight.")
+      return
+    end
+    local restored, reason = Private.RestoreBackup(self.data, db)
+    if not restored then
+      prettyPrint(reason or "This copy can't be read any more.")
+    end
   end,
   whileDead = true,
   showAlert = true,

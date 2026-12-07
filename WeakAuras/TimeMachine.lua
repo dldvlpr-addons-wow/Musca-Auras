@@ -439,8 +439,17 @@ function TimeMachine:AppendMany(records)
     self:StartTransaction()
     commit = true
   end
-  for _, record in ipairs(records) do
-    self:Append(record)
+  local ok, err = pcall(function()
+    for _, record in ipairs(records) do
+      self:Append(record)
+    end
+  end)
+  if not ok then
+    -- A transaction left open would hold every later edit back from the undo history.
+    if commit then
+      self:Reject()
+    end
+    error(err, 0)
   end
   if commit then
     self:Commit()

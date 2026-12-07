@@ -9,7 +9,7 @@ Source des IDs : `Classes/Druid.md` (DB2 1.60.1.70245). Préfixe d'uid `mcDruiV1
 - Buffs : Clearcasting, Nature's Grace, Enrage, Frenzied Regeneration, Barkskin, Innervate, Nature's Swiftness, Dash, Nature's Grasp (6 rangs), Prowl (5215, 6783, 9913 ; félin), Rejuvenation, Regrowth. Les six premiers doublons de nom avec un cooldown portent le suffixe « (actif) ».
 - Debuffs cible : Moonfire, Insect Swarm, Rake, Rip, Pounce (saignement), Lacerate (414644, 1235826, 1235827 ; stacks, ours), Faerie Fire, Demoralizing Roar, Entangling Roots, Hibernate.
 - Barres : Énergie et Points de combo (félin), Rage (ours), Mana (toutes formes), règle des 5 s (Wrath, Starfire, Moonfire, Insect Swarm, Healing Touch, Regrowth, Rejuvenation).
-- Rappels : Mark of the Wild, Thorns, Moonkin Form (24858, si le talent est appris, formes à mana seulement : reste visible en forme normale, voyage et aquatique), Omen of Clarity, MANA BAS.
+- Rappels : Mark of the Wild, Thorns, Moonkin Form (24858, si le talent est appris, formes à mana seulement : reste visible en forme normale, voyage et aquatique), MANA BAS. Pas de rappel Omen of Clarity : passif dans Forever, sans buff (retour joueur, 2026-12-06) ; son proc Clearcasting reste suivi.
 
 ## IDs à confirmer en jeu
 - Auras de HoT, DoT et buffs : seul l'ID du sort lancé est connu, pas l'aura (Rejuvenation, Regrowth, Moonfire, Insect Swarm, Rake, Rip, Faerie Fire, Demoralizing Roar, Entangling Roots, Hibernate, Mark of the Wild, Thorns, Enrage, Frenzied Regeneration, Barkskin, Innervate, Nature's Swiftness, Dash).
@@ -17,7 +17,7 @@ Source des IDs : `Classes/Druid.md` (DB2 1.60.1.70245). Préfixe d'uid `mcDruiV1
 - Wild Growth 408120 : talent SoD du DB2 (rang 1), à confirmer appris sur Forever.
 - Pounce : 9007, 9824, 9826 (Pounce Bleed, auras confirmées dans le DB2 70532 ; étourdissement 9005, 9823, 9827).
 - Clearcasting 16870 et Nature's Grace 16886 : déclenchés par les talents 16864 et 16880 dans le DB2.
-- Omen of Clarity (16864) : talent donné absent de Forever par wowforevertalents.com, présent dans le DB2. Si absent en jeu, Clearcasting et le rappel ne s'afficheront jamais (chargement conditionné au sort connu).
+- Omen of Clarity (16864) : présent en jeu comme passif (retour joueur du 2026-12-06 : le rappel s'affichait, donc le sort est connu), sans buff. Conditionne le chargement de Clearcasting.
 - Feral Charge : sort 1238122 (talent Farouche), aura d'immobilisation 19675 non utilisée.
 - Entangling Roots cible : l'aura peut avoir un autre ID (Nature's Grasp déclenche 19970 à 19975).
 

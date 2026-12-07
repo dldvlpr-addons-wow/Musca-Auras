@@ -4,18 +4,33 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '1.22.2',
-  dateString = '2026-12-01',
+  versionString = '1.23.0',
+  dateString = '2026-12-07',
   fullChangeLogUrl = 'https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md',
   highlightText = [==[
-- Fixed: repeated "attempt to call a nil value" error at login and when spells or talents change
-- Fixed: Edit Mode error when moving an aura while another aura has no place on the screen
-- New: name your triggers, the name shows in the conditions in place of "Trigger 3"
-- New: custom options can show only when another option has a chosen value ("Visible If")
-- New: hold Alt when you drop an aura on the edge of another one to anchor it there
-- New: /wa design switches the options to the classic WeakAuras design (/reload to apply)
-- New: pick the border color of the placement boxes by kind (group, in group, anchored, alone)
-- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.22.2 (2026-12-01):
+- New: "Backups" button in the /wa toolbar: restore a daily copy of your auras or an aura you deleted
+- New: right-click an aura, "Revert to imported version" puts back the version of its last import (undo works)
+- Fixed: a daily copy restore confirmed in combat no longer runs
+- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.23.0 (2026-12-07):
+
+New:
+
+- The "Backups" button of the /wa toolbar lists the daily copies of your auras, with their date and number of auras, and the auras you deleted recently. Click a copy to restore it, after a confirmation: it replaces all your auras and reloads the UI. Click a deleted aura to open it in the import window, as /wa undelete does
+- Right-click an aura in /wa, then "Revert to imported version": the aura, or every aura of the group, goes back to the version of its last import or update, after a confirmation. It keeps its name, its group and its tags. The undo button of the /wa window reverts it
+
+Fixed:
+
+- A daily copy restore confirmed in combat no longer runs. It says to try again after the fight
+- No more "cannot be indexed with secret keys" error two seconds after a boss pull
+- Cast trigger: "Overlay Latency" shows on casts too, not only on channels
+- Druid pack: the "Omen of Clarity" reminder is removed. The talent is a passive in WoW Forever, so the reminder warned all the time. Clearcasting procs stay tracked
+- Mage pack: the rotation tracks Arcane Wrath (6 s cooldown) in place of Arcane Blast, which has no cooldown. The Arcane Blast stack segments stay
+
+After the update:
+
+- Class HUDs: the class pack notice shows again. Re-import the Druid and Mage packs to get these changes
+
+1.22.2 (2026-12-01):
 
 Fixed:
 

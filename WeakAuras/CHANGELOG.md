@@ -1,3 +1,30 @@
+# Musca Auras 1.23.0 (2026-12-07)
+
+Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
+
+## New
+
+- The "Backups" button of the `/wa` toolbar lists the daily copies of your auras, with their date and number of
+  auras, and the auras you deleted recently. Click a copy to restore it, after a confirmation: it replaces all
+  your auras and reloads the UI. Click a deleted aura to open it in the import window, as `/wa undelete` does.
+- Right-click an aura in `/wa`, then "Revert to imported version": the aura, or every aura of the group, goes back
+  to the version of its last import or update, after a confirmation. It keeps its name, its group and its tags.
+  The undo button of the `/wa` window reverts it.
+
+## Fixed
+
+- A daily copy restore confirmed in combat no longer runs. It says to try again after the fight.
+- No more "cannot be indexed with secret keys" error two seconds after a boss pull.
+- Cast trigger: "Overlay Latency" shows on casts too, not only on channels.
+- Druid pack: the "Omen of Clarity" reminder is removed. The talent is a passive in WoW Forever, so the reminder
+  warned all the time. Clearcasting procs stay tracked.
+- Mage pack: the rotation tracks Arcane Wrath (6 s cooldown) in place of Arcane Blast, which has no cooldown. The
+  Arcane Blast stack segments stay.
+
+## After the update
+
+- Class HUDs: the class pack notice shows again. Re-import the Druid and Mage packs to get these changes.
+
 # Musca Auras 1.22.2 (2026-12-01)
 
 Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).

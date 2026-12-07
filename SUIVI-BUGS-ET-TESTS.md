@@ -767,6 +767,27 @@ jeu. Fiche détaillée : `TESTS-1.22.md`. Un seul 🔴 en échec bloque la mise 
 ### 18.4 Non-régression
 6. [ ] 🔴 Étape 2 (combat de base) rejouée sur un mob : aucune erreur.
 
+## Étape 19 : tests de la 1.23, sauvegardes (2026-11-28, 25 min)
+
+Entrée du 2026-11-28 (1.23.0) de `CHANGES.md`. Banc headless du 2026-11-28 : 140 scénarios, 0 échec. Rien n'est
+testé en jeu. Fiche détaillée : `TESTS-1.23.md`. Un seul 🔴 en échec bloque la mise en production.
+
+### 19.1 Page Backups
+1. [ ] 🔴 `/wa`, bouton « Backups » de la barre du haut : copies quotidiennes (date, nombre d'auras) et auras
+   supprimées (nom, date). Barre du haut entière visible à la largeur minimale.
+2. [ ] 🔴 Clic sur une aura supprimée : la fenêtre d'import s'ouvre sur elle. Clic sur une copie : confirmation, puis
+   rechargement de l'UI avec les auras de la copie.
+3. [ ] Confirmation d'une copie acceptée en combat : « The copy can't be restored in combat. Try again after the
+   fight. », pas de rechargement.
+
+### 19.2 Revenir à la version importée
+4. [ ] 🔴 Groupe importé puis modifié, clic droit, « Revert to imported version », accepter : la version importée
+   revient, nom et tags gardés. Bouton annuler de `/wa` : les modifications reviennent.
+5. [ ] Aura jamais importée : pas d'entrée dans le menu.
+
+### 19.3 Non-régression
+6. [ ] 🔴 Étape 2 (combat de base) rejouée sur un mob : aucune erreur.
+
 ---
 
 # 4. Résultats reçus et prompt de fin
