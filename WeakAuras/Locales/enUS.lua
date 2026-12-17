@@ -1675,6 +1675,11 @@ L["/wa cdm <aura name> - Show what the Cooldown Manager trigger of an aura track
 L["Load Switch"] = "Load Switch"
 L["Loads while custom code has turned this switch on with WeakAuras.SetLoadSwitch(name, true). For example, a group's main aura picks which auras to load from its custom options. Switches last until the next /reload."] = "Loads while custom code has turned this switch on with WeakAuras.SetLoadSwitch(name, true). For example, a group's main aura picks which auras to load from its custom options. Switches last until the next /reload."
 L["EllesmereUI controls the Cooldown Manager: Musca Auras leaves its configuration as it is."] = "EllesmereUI controls the Cooldown Manager: Musca Auras leaves its configuration as it is."
+L["A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."] = "A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."
+L["Version announce is off. Type /wa announce to turn it on again."] = "Version announce is off. Type /wa announce to turn it on again."
+L["Version announce is on."] = "Version announce is on."
+L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"] = "/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"
+
 setmetatable(WeakAuras.L, {__index = function(self, key)
   self[key] = (key or "")
   return key

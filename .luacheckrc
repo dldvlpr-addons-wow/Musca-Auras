@@ -66,7 +66,7 @@ globals = {
   "GetWeaponEnchantInfo", "gsub", "HANDSSLOT", "HEADSLOT", "HEALER", "HideUIPanel",
   "HOLY_POWER", "hooksecurefunc", "ICON_LIST", "ICON_TAG_LIST", "InCombatLockdown", "IndentationLib", "INVSLOT_AMMO", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
   "INLINE_DAMAGER_ICON", "INLINE_HEALER_ICON", "INLINE_TANK_ICON", "ipairs_reverse", 
-  "IsAltKeyDown", "IsControlKeyDown", "IsGuildMember", "IsInGroup", "IsInInstance", "IsInRaid", "IsMounted", "IsMouseButtonDown",
+  "IsAltKeyDown", "IsControlKeyDown", "IsGuildMember", "IsInGroup", "IsInGuild", "IsInInstance", "IsInRaid", "IsMounted", "IsMouseButtonDown",
   "IsPlayerMoving", "IsPlayerSpell", "issecretvalue", "IsShiftKeyDown", "IsSpellKnown", "Item",
   "ItemLocationMixin", "ItemRefTooltip", "ItemTransmogInfoMixin", "KuiNameplatesCore", "KuiNameplatesPlayerAnchor",
   "LARGE_NUMBER_SEPERATOR", "LEGSSLOT", "LE_PARTY_CATEGORY_INSTANCE", "Lerp", "LE_UNIT_STAT_AGILITY", "LibStub",

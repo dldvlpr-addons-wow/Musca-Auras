@@ -356,6 +356,7 @@ function Private.PrintHelp()
   print(L["/wa minimap - Toggle the minimap icon"])
   print(L["/wa toggle - Pause or resume every aura"])
   print(L["/wa mute - Turn the sounds of every aura off or on"])
+  print(L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"])
   print(L["/wa design - Switch the options between the Musca design and the classic WeakAuras design"])
   print(L["/wa welcome - Show the welcome window again"])
   print(L["/wa safemode - Reload the UI with every aura paused and no custom code run. Type it again to leave"])
@@ -423,6 +424,8 @@ function SlashCmdList.WEAKAURAS(input)
     end
   elseif msg == "mute" then
     WeakAuras.ToggleSoundsMuted()
+  elseif msg == "announce" then
+    Private.ToggleVersionAnnounce()
   elseif msg == "design" then
     Private.ToggleClassicDesign()
   elseif msg == "safemode" then
@@ -4229,7 +4232,12 @@ function Private.SetRegion(data, cloneId)
       local anim_cancelled = loginFinished and Private.CancelAnimation(region, true, true, true, true, true, true);
 
       Private.BlizzardAuraDisplay.Restore(region)
+      -- modify gives the region its own size back: a size imposed by a dynamic group is applied again below.
+      region.sizeImposedByGroup = nil
       regionTypes[regionType].modify(parent, region, data);
+      if parent.regionType == "dynamicgroup" and Private.ApplyDynamicGroupChildSize then
+        Private.ApplyDynamicGroupChildSize(WeakAuras.GetData(data.parent), region, data)
+      end
       Private.BlizzardAuraDisplay.Modify(region, data)
       Private.ApplyPixelSnapping(region, data)
       Private.regionPrototype.AddSetDurationInfo(region, data.uid)

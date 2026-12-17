@@ -997,3 +997,5 @@ Musca Auras will always run custom grow code if you include 'changed' in this li
 	L["Revert to imported version"] = "Volver a la versión importada"
 	L["Kept as they are, without a readable imported version: %s"] = "Se quedan como están, sin versión importada legible: %s"
 	L["The aura can't be reverted in combat or with the /wa window closed."] = "El aura no se puede revertir en combate o con la ventana /wa cerrada."
+	L["Same Size for All Auras"] = "Mismo tamaño para todas las auras"
+	L["Every aura of the group takes this width and height. Their own size is kept and comes back when this is turned off or when they leave the group. Text auras keep the size of their text."] = "Cada aura del grupo toma este ancho y este alto. Su propio tamaño se conserva y vuelve al desactivar la opción o cuando el aura sale del grupo. Las auras de texto conservan el tamaño de su texto."

@@ -1,3 +1,16 @@
+# Musca Auras 1.24.0-beta (2026-12-17)
+
+Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
+
+## New
+
+- Dynamic groups: "Same Size for All Auras" gives every aura of the group the same width and height, set in the
+  group. The auras keep their own size in their settings and get it back when the option is turned off. Text
+  auras keep the size of their text.
+- Musca Auras tells your group and your guild which version you run, out of combat. When someone runs a newer
+  one, a line in the chat says so, once per session. Type `/wa announce` to stop this message and stop sending
+  your version; type it again to turn it back on.
+
 # Musca Auras 1.23.0 (2026-12-07)
 
 Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).

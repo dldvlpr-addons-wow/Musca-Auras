@@ -2504,3 +2504,7 @@ L["A ready-made HUD exists for your class (%s). Install it whole, or choose only
 L["The |cffffd100Guide|r says what works differently on WoW Forever. Type |cffffd100/wa welcome|r to see this window again."] = "O |cffffd100Guia|r explica o que funciona de outro modo no WoW Forever. Digite |cffffd100/wa welcome|r para ver esta janela de novo."
 L["Install the full HUD"] = "Instalar o HUD completo"
 L["Choose blocks"] = "Escolher blocos"
+L["A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."] = "Existe uma versão mais recente do Musca Auras: %s. Você tem a %s. Digite /wa announce para parar esta mensagem."
+L["Version announce is off. Type /wa announce to turn it on again."] = "O aviso de versão está desligado. Digite /wa announce para ligá-lo de novo."
+L["Version announce is on."] = "O aviso de versão está ligado."
+L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"] = "/wa announce - Desligar ou religar o aviso de uma versão mais recente do Musca Auras no seu grupo ou guilda"

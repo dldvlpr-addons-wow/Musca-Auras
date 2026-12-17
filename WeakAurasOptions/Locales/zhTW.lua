@@ -1035,3 +1035,5 @@ Musca Auras will always run custom grow code if you include 'changed' in this li
 	L["Revert to imported version"] = "還原到匯入版本"
 	L["Kept as they are, without a readable imported version: %s"] = "沒有可讀取的匯入版本，保持不變：%s"
 	L["The aura can't be reverted in combat or with the /wa window closed."] = "戰鬥中或 /wa 視窗關閉時無法還原該光環。"
+	L["Same Size for All Auras"] = "所有光環使用相同尺寸"
+	L["Every aura of the group takes this width and height. Their own size is kept and comes back when this is turned off or when they leave the group. Text auras keep the size of their text."] = "群組內每個光環都使用此寬度和高度。光環自身的尺寸會被保留，在關閉此選項或光環離開群組時恢復。文字光環保持其文字的尺寸。"

@@ -534,9 +534,12 @@ local function CreateDeactivateCondition(ret, condition, conditionNumber, data, 
           if baseValue == nil then
             baseValue = propertyData.resetValue
           end
-          table.insert(ret, "    propertyChanges['" .. change.property .. "'] = "
-                .. formatValueForAssignment(propertyData.type, baseValue, nil, nil, data)
-                .. "\n")
+          local baseCode = formatValueForAssignment(propertyData.type, baseValue, nil, nil, data)
+          if change.property == "width" or change.property == "height" then
+            -- A size imposed by a dynamic group comes back, not the aura's own size.
+            baseCode = "(region.sizeImposedByGroup and region.sizeImposedByGroup." .. change.property .. " or " .. baseCode .. ")"
+          end
+          table.insert(ret, "    propertyChanges['" .. change.property .. "'] = " .. baseCode .. "\n")
           if (debug) then
             table.insert(ret, "    print('- " .. change.property .. " "
                       .. formatValueForAssignment(propertyData.type, baseValue, nil, nil, data)

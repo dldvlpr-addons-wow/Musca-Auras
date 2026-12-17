@@ -1583,3 +1583,7 @@ L["A ready-made HUD exists for your class (%s). Install it whole, or choose only
 L["The |cffffd100Guide|r says what works differently on WoW Forever. Type |cffffd100/wa welcome|r to see this window again."] = "|cffffd100指南|r說明了在 WoW Forever 上有哪些不同之處。輸入 |cffffd100/wa welcome|r 可再次查看此視窗。"
 L["Install the full HUD"] = "安裝完整 HUD"
 L["Choose blocks"] = "選擇區塊"
+L["A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."] = "Musca Auras 有更新的版本：%s。你的版本：%s。輸入 /wa announce 可關閉此訊息。"
+L["Version announce is off. Type /wa announce to turn it on again."] = "版本通知已關閉。輸入 /wa announce 可重新開啟。"
+L["Version announce is on."] = "版本通知已開啟。"
+L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"] = "/wa announce - 關閉或開啟隊伍或公會中關於 Musca Auras 新版本的訊息"

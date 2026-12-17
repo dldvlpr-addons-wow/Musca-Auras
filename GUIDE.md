@@ -636,6 +636,7 @@ Not converted: TimelineParser triggers, `ForeverAuras.AuraOverlay` calls (rewrit
 | `/wa minimap` | Shows or hides the minimap button. |
 | `/wa toggle` | Pauses or resumes every aura. |
 | `/wa mute` | Turns the sounds of every aura off or on. The auras are not changed. |
+| `/wa announce` | Stops or resumes the chat line that tells you a newer Musca Auras version runs in your group or guild. Your own version is then not sent either. |
 | `/wa design` | Switches the options between the Musca design and the classic WeakAuras design, for the whole account. Takes effect after `/reload`. The auras are not changed. |
 | `/wa welcome` | Shows the welcome window again. |
 | `/wa pstart`, `/wa pstop`, `/wa pprint` | Profiling: find which aura costs the most. `/wa pstart combat` profiles the next combat. |

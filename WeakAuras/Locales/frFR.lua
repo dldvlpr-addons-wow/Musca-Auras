@@ -2185,3 +2185,7 @@ L["/wa cdm <aura name> - Show what the Cooldown Manager trigger of an aura track
 L["Load Switch"] = "Interrupteur de chargement"
 L["Loads while custom code has turned this switch on with WeakAuras.SetLoadSwitch(name, true). For example, a group's main aura picks which auras to load from its custom options. Switches last until the next /reload."] = "Se charge tant que du code personnalisé a allumé cet interrupteur avec WeakAuras.SetLoadSwitch(name, true). Par exemple, l'aura principale d'un groupe choisit les auras à charger à partir de ses options personnalisées. Les interrupteurs durent jusqu'au prochain /reload."
 L["EllesmereUI controls the Cooldown Manager: Musca Auras leaves its configuration as it is."] = "EllesmereUI contrôle le Gestionnaire de temps de recharge : Musca Auras laisse sa configuration telle quelle."
+L["A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."] = "Une version plus récente de Musca Auras existe : %s. Vous avez la %s. Tapez /wa announce pour ne plus voir ce message."
+L["Version announce is off. Type /wa announce to turn it on again."] = "Annonce de version coupée. Tapez /wa announce pour la réactiver."
+L["Version announce is on."] = "Annonce de version active."
+L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"] = "/wa announce - Couper ou rétablir le message sur une version plus récente de Musca Auras dans votre groupe ou votre guilde"

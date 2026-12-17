@@ -385,6 +385,38 @@ return function(test)
   Eq(sizes.KidIcon, "40x30", "D2 icon size")
   Eq(sizes.KidText, "33x17", "D2 text size")
 
+  -- D3: size imposed by the group on its children, the child data left as it is, the own size given back.
+  local dynData, kidIconData = WeakAuras.GetData("Dyn"), WeakAuras.GetData("KidIcon")
+  local function Sizes()
+    for _, regionData in ipairs(dyn.sortedChildren) do
+      sizes[regionData.id] = regionData.controlPoint:GetWidth() .. "x" .. regionData.controlPoint:GetHeight()
+    end
+    return sizes.KidIcon .. " " .. kidIcon:GetWidth() .. "x" .. kidIcon:GetHeight() .. " " .. sizes.KidText
+  end
+  dynData.useChildSize, dynData.childWidth, dynData.childHeight = true, 20, 25
+  dyn:ReloadControlledChildren()
+  Eq(Sizes(), "20x25 20x25 33x17", "D3 icon takes the group size, text keeps its own")
+  Eq(kidIconData.width .. "x" .. kidIconData.height, "40x30", "D3 child data not rewritten")
+  private.SetRegion(kidIconData)
+  dyn:ReloadControlledChildren()
+  Eq(Sizes(), "20x25 20x25 33x17", "D3 size imposed again after the child is modified")
+  -- A width condition that ends gives the imposed width back, not the child's own.
+  kidIconData.conditions = { { check = { trigger = 1, variable = "show", value = 1 },
+    changes = { { property = "width", value = 50 } } } }
+  private.LoadConditionFunction(kidIconData)
+  kidIcon:SetRegionWidth(50)
+  dyn:ReloadControlledChildren()
+  Eq(kidIcon:GetWidth(), 50, "D3 reload keeps a width condition still active")
+  WeakAuras.GetActiveConditions(kidIcon.id, kidIcon.cloneId or "")[1] = true
+  private.RunConditions(kidIcon, kidIconData.uid, true)
+  Eq(kidIcon:GetWidth(), 20, "D3 width condition ended: imposed width back")
+  kidIconData.conditions = {}
+  private.LoadConditionFunction(kidIconData)
+  dynData.useChildSize = false
+  dyn:ReloadControlledChildren()
+  Eq(Sizes(), "40x30 40x30 33x17", "D3 own size back when the group stops imposing it")
+  Eq(kidIcon.sizeImposedByGroup, nil, "D3 imposed marker cleared")
+
   -- D1: layout calls refused for a protected group in combat run once when combat ends.
   local reloads = 0
   local originalReload = dyn.ReloadControlledChildren

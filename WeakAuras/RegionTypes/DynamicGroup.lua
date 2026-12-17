@@ -88,7 +88,10 @@ local default = {
   centerType = "LR",
   gridWidth = 5,
   rowSpace = 1,
-  columnSpace = 1
+  columnSpace = 1,
+  useChildSize = false,
+  childWidth = 64,
+  childHeight = 64
 }
 
 Private.regionPrototype.AddAlphaToDefault(default);
@@ -552,6 +555,29 @@ local centeredIndexerNext = {
 local function createAnchorPerUnitFunc(data)
   local anchorer = anchorers[data.anchorPerUnit] or anchorers.NAMEPLATE
   return anchorer(data)
+end
+
+-- Gives a child the size its dynamic group imposes, or its own size back once the group stops imposing one.
+-- The child's data is never rewritten. Text auras size themselves from their text and are left alone.
+-- Returns the imposed width and height, or nil.
+function Private.ApplyDynamicGroupChildSize(groupData, childRegion, childData)
+  if groupData.useChildSize and childRegion.SetRegionWidth and childRegion.SetRegionHeight then
+    local width, height = groupData.childWidth or default.childWidth, groupData.childHeight or default.childHeight
+    local imposed = childRegion.sizeImposedByGroup
+    if imposed and imposed.width == width and imposed.height == height then
+      -- Already imposed: setting it again on a reload would undo a width or height condition still active.
+      return width, height
+    end
+    childRegion:SetRegionWidth(width)
+    childRegion:SetRegionHeight(height)
+    -- Read by the conditions: a width or height condition that ends gives this size back.
+    childRegion.sizeImposedByGroup = { width = width, height = height }
+    return width, height
+  elseif childRegion.sizeImposedByGroup then
+    childRegion.sizeImposedByGroup = nil
+    childRegion:SetRegionWidth(childData.width)
+    childRegion:SetRegionHeight(childData.height)
+  end
 end
 
 local function getDimension(regionData, dim)
@@ -1178,7 +1204,10 @@ local function installChildStoreMethods(region, data)
       parent = region
     }
 
-    if childData.regionType == "text" then
+    local imposedWidth, imposedHeight = Private.ApplyDynamicGroupChildSize(data, childRegion, childData)
+    if imposedWidth then
+      regionData.dimensions = { width = imposedWidth, height = imposedHeight }
+    elseif childData.regionType == "text" then
       regionData.dimensions = childRegion
     else
       regionData.dimensions = childData

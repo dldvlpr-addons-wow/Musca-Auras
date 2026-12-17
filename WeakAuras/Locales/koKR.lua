@@ -1549,3 +1549,7 @@ L["A ready-made HUD exists for your class (%s). Install it whole, or choose only
 L["The |cffffd100Guide|r says what works differently on WoW Forever. Type |cffffd100/wa welcome|r to see this window again."] = "|cffffd100가이드|r에서 WoW Forever에서 다르게 작동하는 점을 설명합니다. 이 창을 다시 보려면 |cffffd100/wa welcome|r 을 입력하세요."
 L["Install the full HUD"] = "전체 HUD 설치"
 L["Choose blocks"] = "블록 선택"
+L["A newer version of Musca Auras exists: %s. You have %s. Type /wa announce to stop this message."] = "Musca Auras의 새 버전이 있습니다: %s. 현재 버전: %s. 이 메시지를 끄려면 /wa announce를 입력하세요."
+L["Version announce is off. Type /wa announce to turn it on again."] = "버전 알림이 꺼졌습니다. 다시 켜려면 /wa announce를 입력하세요."
+L["Version announce is on."] = "버전 알림이 켜져 있습니다."
+L["/wa announce - Stop or resume the message about a newer Musca Auras version in your group or guild"] = "/wa announce - 파티나 길드에서 Musca Auras 새 버전 알림을 끄거나 켭니다"

@@ -4,14 +4,20 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '1.23.0',
-  dateString = '2026-12-07',
+  versionString = '1.24.0-beta',
+  dateString = '2026-12-17',
   fullChangeLogUrl = 'https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md',
   highlightText = [==[
-- New: "Backups" button in the /wa toolbar: restore a daily copy of your auras or an aura you deleted
-- New: right-click an aura, "Revert to imported version" puts back the version of its last import (undo works)
-- Fixed: a daily copy restore confirmed in combat no longer runs
-- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.23.0 (2026-12-07):
+- New: dynamic groups can give all their auras the same size ("Same Size for All Auras")
+- New: a chat line tells you when someone in your group or guild runs a newer Musca Auras (/wa announce to stop it)
+- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.0-beta (2026-12-17):
+
+New:
+
+- Dynamic groups: "Same Size for All Auras" gives every aura of the group the same width and height, set in the group. The auras keep their own size in their settings and get it back when the option is turned off. Text auras keep the size of their text
+- Musca Auras tells your group and your guild which version you run, out of combat. When someone runs a newer one, a line in the chat says so, once per session. Type /wa announce to stop this message and stop sending your version; type it again to turn it back on
+
+1.23.0 (2026-12-07):
 
 New:
 
