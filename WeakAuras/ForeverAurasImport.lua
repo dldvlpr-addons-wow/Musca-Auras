@@ -235,7 +235,66 @@ local function RenameFields(tbl, names, warn)
   return changed
 end
 
+-- Their internal versions that this conversion knows (93: Modern icon Inverse turned over, 94: Modern group options).
+local newestKnownVersion = 94
+local groupUnits = {group = true, party = true, raid = true}
+
+-- Their Modern group rules (Unit Count, Match Count, one icon per unit), which Musca's Modern trigger does not read.
+-- Only the rules they apply are reported: on the trigger that gives the display (progress source, active trigger
+-- setting, else trigger 1), of an icon, or of a bar for the zero rule. Unit Count left at its default (at least 1, or
+-- 0 with Show On "Aura(s) Missing", which Musca reads) and one icon per unit for "Aura(s) Missing" in their
+-- "unaffected" mode, which Musca draws the same way, are not reported. With "first active", the trigger active in
+-- game is not known at import: trigger 1 is checked.
+local function HasUnreadGroupRule(data, trigger, index)
+  if trigger.type ~= "secretAura" or not groupUnits[trigger.unit] or trigger.secretShowOn == "showAlways"
+     or trigger.secretGained then
+    return false
+  end
+  local source = type(data.progressSource) == "table" and tonumber(data.progressSource[1]) or -1
+  if source < 0 then source = tonumber(data.triggers.activeTriggerMode) or -1 end
+  if source < 0 then source = 1 end
+  if source ~= index then return false end
+  local count = tonumber(trigger.group_count)
+  local operator = trigger.group_countOperator
+  local zeroRule = trigger.useGroup_count == true and operator == "==" and count == 0
+    and (trigger.secretShowOn == nil or trigger.secretShowOn == "showOnActive")
+  if data.regionType ~= "icon" then
+    return data.regionType == "aurabar" and zeroRule
+  end
+  local defaultUnitCount = (operator == ">=" and count == 1)
+    or (operator == "==" and count == 0 and trigger.secretShowOn == "showOnMissing")
+  local perUnit = trigger.showClones == true and trigger.combinePerUnit == true
+    and not (trigger.perUnitMode == "unaffected" and trigger.secretShowOn == "showOnMissing")
+  return (trigger.useGroup_count == true and not defaultUnitCount)
+    or (trigger.useMatch_count == true and trigger.match_countOperator ~= nil and tonumber(trigger.match_count) ~= nil)
+    or perUnit
+end
+
+local function IsSecretAuraEntry(entry)
+  return type(entry) == "table" and type(entry.trigger) == "table" and entry.trigger.type == "secretAura"
+end
+
+-- An icon set up for the Modern display, whose progress comes from a Modern trigger: the one named by the progress
+-- source or the active trigger setting, or any trigger when the icon follows whichever trigger is active.
+local function IsModernDisplayIcon(data)
+  if data.regionType ~= "icon" or type(data.blizzardAuraDisplay) ~= "table" or not data.blizzardAuraDisplay.sharedDisplay
+     or type(data.triggers) ~= "table" then
+    return false
+  end
+  local position = type(data.progressSource) == "table" and tonumber(data.progressSource[1]) or -1
+  if position == 0 then return false end
+  if position < 0 then position = tonumber(data.triggers.activeTriggerMode) or -1 end
+  if position > 0 then return IsSecretAuraEntry(data.triggers[position]) end
+  for _, entry in ipairs(data.triggers) do
+    if IsSecretAuraEntry(entry) then return true end
+  end
+  return false
+end
+
 local function ConvertAura(data, warnings)
+  -- Above the newest version known, Musca Modern auras are detected too (blizzardAuraDisplay, secretAura): nothing
+  -- is converted and the version is kept, so the import window refuses the aura.
+  if (tonumber(data.internalVersion) or 0) > newestKnownVersion then return false end
   local warningCount = #warnings
   local function warn(message)
     tinsert(warnings, ("%s: %s"):format(data.id or "?", message))
@@ -256,10 +315,13 @@ local function ConvertAura(data, warnings)
   local formTriggers = {}
   if type(data.triggers) == "table" then
     for index, triggerData in ipairs(data.triggers) do
-      if type(triggerData.trigger) == "table" then
+      if type(triggerData) == "table" and type(triggerData.trigger) == "table" then
         formTriggers[index] = triggerData.trigger.event == "Stance/Form/Aura" and triggerData.trigger.use_formID ~= nil
         changed = RenameFields(triggerData.trigger, renamedTriggerFields, warn) or changed
         changed = ConvertTrigger(triggerData.trigger, warn) or changed
+        if HasUnreadGroupRule(data, triggerData.trigger, index) then
+          warn(("Trigger %d: Unit Count, Match Count and one icon per unit are not read, check it in game"):format(index))
+        end
       end
     end
   end
@@ -301,8 +363,51 @@ local function ConvertAura(data, warnings)
     WarnConditionVariables(type(condition) == "table" and condition.check)
   end
 
+  -- From their internal version 93, Inverse on an icon drawn by the Modern display means the opposite. Musca hands
+  -- Inverse straight to the swipe (SecretAuraAppearance.lua), so the setting and its conditions are turned back.
+  local version = tonumber(data.internalVersion) or 0
+  if version >= 93 and IsModernDisplayIcon(data) then
+    data.inverse = data.inverse ~= true
+    for _, condition in ipairs(type(data.conditions) == "table" and data.conditions or {}) do
+      for _, change in ipairs(type(condition) == "table" and type(condition.changes) == "table" and condition.changes or {}) do
+        if type(change) == "table" and change.property == "inverse" and type(change.value) == "boolean" then
+          change.value = not change.value
+        end
+      end
+    end
+    changed = true
+  end
+
   data.internalVersion = (tonumber(data.internalVersion) or 0) >= 90 and 91 or 89
   return changed or #warnings > warningCount
+end
+
+-- Same game client as this one, any patch: 16001, 16100 and 17000 are all WoW Forever, 11507 (Classic Era, below
+-- 16000) and 120001 (retail) are not.
+function Private.IsThisGameClient(tocVersion)
+  tocVersion = tonumber(tocVersion)
+  local build = WeakAuras.BuildInfo
+  return tocVersion ~= nil and math.floor(tocVersion / 10000) == math.floor(build / 10000)
+     and (tocVersion >= 16000) == (build >= 16000)
+end
+
+-- Warnings of the last conversion of an import, by its first aura, for the import window (OpenUpdate).
+local importWarnings = setmetatable({}, {__mode = "k"})
+function Private.ImportWarnings(aura)
+  return importWarnings[aura]
+end
+
+-- An aura exported on this game client (any patch) by another addon, up to the newest version known, carries that addon's internal version, which can be above
+-- Musca's without the aura being newer: without this, an aura with nothing to convert (a group, a plain icon)
+-- is refused as "created with a newer version". Exports from another game client keep that check, and so does a
+-- version above the newest known one: it can be a newer Musca as well as a newer ForeverAuras.
+local function LowerForeignInternalVersion(aura, importTocVersion)
+  if type(aura) ~= "table" then return end
+  local tocVersion = tonumber(aura.tocversion) or tonumber(importTocVersion)
+  local version = tonumber(aura.internalVersion) or 0
+  if Private.IsThisGameClient(tocVersion) and version > WeakAuras.InternalVersion() and version <= newestKnownVersion then
+    aura.internalVersion = 91
+  end
 end
 
 function Private.ConvertForeverAurasImport(data, children)
@@ -310,16 +415,23 @@ function Private.ConvertForeverAurasImport(data, children)
   local warnings = {}
   if IsForeverAurasData(data) then
     converted = ConvertAura(data, warnings) or converted
+  else
+    LowerForeignInternalVersion(data)
   end
   if type(children) == "table" then
     for _, child in ipairs(children) do
       if IsForeverAurasData(child) then
         converted = ConvertAura(child, warnings) or converted
+      else
+        LowerForeignInternalVersion(child, type(data) == "table" and data.tocversion)
       end
     end
   end
-  if converted then
-    WeakAuras.prettyPrint("Converted from ForeverAuras.")
+  if type(data) == "table" then
+    importWarnings[data] = #warnings > 0 and warnings or nil
+  end
+  if converted or #warnings > 0 then
+    if converted then WeakAuras.prettyPrint("Converted from ForeverAuras.") end
     for _, message in ipairs(warnings) do
       WeakAuras.prettyPrint(message)
     end

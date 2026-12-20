@@ -145,5 +145,130 @@ return function(test)
   assert(plain.information == nil, "plain child converted")
   assert(group.information == nil, "plain group converted")
 
+  -- internal version above Musca's: lowered on an export from this client, kept on one from another client
+  local newer = 94 -- a ForeverAuras export version, above Musca's
+  local foreignGroup = { id = "ForeignGroup", internalVersion = newer, tocversion = 16001 }
+  local foreignIcon = { id = "ForeignIcon", internalVersion = newer }
+  local ownIcon = { id = "OwnIcon", internalVersion = WeakAuras.InternalVersion(), tocversion = 16001 }
+  convert(foreignGroup, { foreignIcon, ownIcon })
+  assert(foreignGroup.internalVersion == 91, "foreign group version: " .. tostring(foreignGroup.internalVersion))
+  assert(foreignIcon.internalVersion == 91, "foreign child version: " .. tostring(foreignIcon.internalVersion))
+  assert(ownIcon.internalVersion == WeakAuras.InternalVersion(), "current version lowered")
+  local retailIcon = { id = "RetailIcon", internalVersion = newer, tocversion = 120001 }
+  convert(retailIcon)
+  assert(retailIcon.internalVersion == newer, "other client version lowered")
+  local classicEraIcon = { id = "ClassicEraIcon", internalVersion = newer, tocversion = 11507 }
+  convert(classicEraIcon)
+  assert(classicEraIcon.internalVersion == newer, "Classic Era export lowered")
+  local laterPatchIcon = { id = "LaterPatchIcon", internalVersion = newer, tocversion = 16100 }
+  convert(laterPatchIcon)
+  assert(laterPatchIcon.internalVersion == 91, "export from another patch of this client not lowered")
+
+  -- Inverse of a Modern icon exported from their version 93 on: turned back, conditions too; kept before 93
+  local function ModernIcon(id, version)
+    return { id = id, regionType = "icon", internalVersion = version, inverse = false,
+      blizzardAuraDisplay = { sharedDisplay = true },
+      triggers = { { trigger = { type = "secretAura" }, untrigger = {} } },
+      conditions = { { check = {}, changes = { { property = "inverse", value = true } } } } }
+  end
+  local recentModern, olderModern = ModernIcon("RecentModern", 94), ModernIcon("OlderModern", 91)
+  convert(recentModern)
+  convert(olderModern)
+  assert(recentModern.inverse == true and recentModern.conditions[1].changes[1].value == false,
+    "inverse of a version 94 Modern icon not turned back")
+  assert(recentModern.internalVersion == 91, "version 94 Modern icon version: " .. tostring(recentModern.internalVersion))
+  assert(olderModern.inverse == false and olderModern.conditions[1].changes[1].value == true,
+    "inverse of a version 91 Modern icon turned over")
+  local manual = ModernIcon("Manual", 94)
+  manual.progressSource = { 0, "" }
+  local namedOther = ModernIcon("NamedOther", 94)
+  namedOther.triggers[2] = { trigger = { type = "aura2" }, untrigger = {} }
+  namedOther.triggers.activeTriggerMode = 2
+  local namedModern = ModernIcon("NamedModern", 94)
+  namedModern.triggers[2] = { trigger = { type = "aura2" }, untrigger = {} }
+  namedModern.progressSource = { 1, "" }
+  convert(manual)
+  convert(namedOther)
+  convert(namedModern)
+  assert(manual.inverse == false, "inverse of an icon with manual progress turned back")
+  assert(namedOther.inverse == false, "inverse of an icon following a non Modern trigger turned back")
+  assert(namedModern.inverse == true, "inverse of an icon following its Modern trigger not turned back")
+
+  -- a trigger entry that is not a table: no Lua error
+  local broken = ModernIcon("Broken", 94)
+  broken.triggers[2] = 1
+  assert(pcall(convert, broken), "trigger entry that is not a table")
+
+  -- above the newest internal version known, without ForeverAuras fields: kept, so the import window refuses it
+  -- (a newer Musca as well as a newer ForeverAuras)
+  printed = {}
+  local unknownGroup = { id = "UnknownGroup", internalVersion = 95, tocversion = 16001 }
+  convert(unknownGroup)
+  assert(unknownGroup.internalVersion == 95, "unknown version lowered")
+  assert(not Printed("Converted from ForeverAuras"), "nothing converted but the title printed")
+  printed = {}
+  -- a Modern icon above 94 (a newer Musca exports these fields too): not converted, version and Inverse kept
+  local unknownModern = ModernIcon("UnknownModern", 95)
+  convert(unknownModern)
+  assert(unknownModern.internalVersion == 95 and unknownModern.inverse == false
+    and unknownModern.conditions[1].changes[1].value == true and not Printed("UnknownModern"),
+    "Modern icon above the newest known version converted")
+  printed = {}
+  convert(ModernIcon("KnownModern", 94))
+  assert(not Printed("newer version"), "known version warned")
+
+
+  -- Modern group rules that Musca does not read: reported, defaults left quiet
+  local function GroupIcon(id, trigger)
+    trigger.type, trigger.unit = "secretAura", trigger.unit or "group"
+    return { id = id, regionType = "icon", internalVersion = 94, triggers = { { trigger = trigger, untrigger = {} } } }
+  end
+  printed = {}
+  convert(GroupIcon("ZeroRule", { useGroup_count = true, group_countOperator = "==", group_count = "0" }))
+  convert(GroupIcon("PerUnit", { showClones = true, combinePerUnit = true, perUnitMode = "affected" }))
+  convert(GroupIcon("MatchCount", { useMatch_count = true, match_countOperator = ">=", match_count = "2" }))
+  assert(Printed("ZeroRule: Trigger 1: Unit Count"), "Unit Count rule not reported")
+  assert(Printed("PerUnit: Trigger 1: Unit Count"), "one icon per unit not reported")
+  assert(Printed("MatchCount: Trigger 1: Unit Count"), "Match Count rule not reported")
+  printed = {}
+  convert(GroupIcon("DefaultCount", { useGroup_count = true, group_countOperator = ">=", group_count = "1", showClones = false }))
+  convert(GroupIcon("MissingCount", { useGroup_count = true, group_countOperator = "==", group_count = "0",
+    secretShowOn = "showOnMissing" }))
+  convert(GroupIcon("PlayerCount", { unit = "player", useGroup_count = true, group_countOperator = "==", group_count = "0" }))
+  convert(GroupIcon("MissingPerUnit", { secretShowOn = "showOnMissing", showClones = true, combinePerUnit = true,
+    perUnitMode = "unaffected" }))
+  convert(GroupIcon("PerUnitWithoutClones", { showClones = false, combinePerUnit = true }))
+  convert(GroupIcon("MatchWithoutCount", { useMatch_count = true }))
+  local otherTrigger = GroupIcon("OtherTrigger", { unit = "player" })
+  otherTrigger.triggers[2] = { trigger = { type = "secretAura", unit = "group", useGroup_count = true,
+    group_countOperator = "==", group_count = "0" }, untrigger = {} }
+  convert(otherTrigger)
+  assert(not Printed("Unit Count"), "default group rule reported")
+  printed = {}
+  local zeroBar = GroupIcon("ZeroBar", { useGroup_count = true, group_countOperator = "==", group_count = "0" })
+  zeroBar.regionType = "aurabar"
+  local displayTrigger = GroupIcon("DisplayTrigger", { unit = "player" })
+  displayTrigger.triggers[2] = { trigger = { type = "secretAura", unit = "raid", useGroup_count = true,
+    group_countOperator = ">=", group_count = "3" }, untrigger = {} }
+  displayTrigger.triggers.activeTriggerMode = 2
+  convert(zeroBar)
+  convert(displayTrigger)
+  convert(GroupIcon("ActivePerUnit", { showClones = true, combinePerUnit = true, perUnitMode = "unaffected" }))
+  assert(Printed("ActivePerUnit: Trigger 1: Unit Count"), "one icon per unit on Aura(s) Found not reported")
+  assert(Printed("ZeroBar: Trigger 1: Unit Count"), "zero rule of a bar not reported")
+  assert(Printed("DisplayTrigger: Trigger 2: Unit Count"), "rule of the display trigger not reported")
+
+
+  -- warnings kept for the import window, by the first aura of the import; none left from a clean import
+  local warned = GroupIcon("Warned", { useMatch_count = true, match_countOperator = ">=", match_count = "2" })
+  convert(warned)
+  local kept = private.ImportWarnings(warned)
+  assert(kept and kept[1]:find("Warned: Trigger 1", 1, true), "warnings not kept for the import window")
+  warned.triggers[1].trigger.useMatch_count = false
+  convert(warned)
+  assert(private.ImportWarnings(warned) == nil, "warnings left after a clean conversion of the same aura")
+  assert(private.IsThisGameClient(16100) and private.IsThisGameClient(17000) and not private.IsThisGameClient(11507)
+    and not private.IsThisGameClient(120001) and not private.IsThisGameClient(nil), "game client check")
+
   WeakAuras.prettyPrint = realPrint
 end

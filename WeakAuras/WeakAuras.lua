@@ -3,6 +3,8 @@ local AddonName = ...
 ---@class Private
 local Private = select(2, ...)
 
+-- ForeverAuras exports use 93 and 94, converted and lowered on import (ForeverAurasImport.lua, newestKnownVersion),
+-- Musca Modern auras included: the next Musca version must skip them and take 95, or its exports would be converted.
 local internalVersion = 92
 
 -- Lua APIs
@@ -3032,7 +3034,7 @@ local function RepairDatabase()
 end
 
 StaticPopupDialogs["WEAKAURAS_CLASS_PACK_UPDATE"] = {
-  text = L["The class pack changed in this version. Update it to get the new auras: your positions and options are kept."],
+  text = L["The class pack changed in this version. Update it to get the new auras: your options and the place of the HUD are kept. To keep the blocks where you moved them, untick Group Arrangement in the update window."],
   button2 = L["Later"],
   -- The notice counts as seen on an answer: an import that could not start, Escape or another popup taking
   -- its place leave it due at the next login.

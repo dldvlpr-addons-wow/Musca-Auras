@@ -105,6 +105,9 @@ end
 local function compatibilityReport(auras, codes)
   local lines = {}
   for _, aura in ipairs(auras) do
+    for _, warning in ipairs(OptionsPrivate.Private.ImportWarnings(aura) or {}) do
+      tinsert(lines, warning)
+    end
     for triggernum, triggerData in ipairs(aura.triggers or {}) do
       local trigger = triggerData.trigger
       if type(trigger) == "table" then
@@ -1634,9 +1637,14 @@ local methods = {
 
     do
       local highestVersion = data.internalVersion or 0
-      if children then
-        for _, child in ipairs(children) do
-          highestVersion = max(highestVersion, child.internalVersion or 0)
+      -- An aura above Musca's version from another game client: no Musca update installs it.
+      local otherClientVersion
+      for _, aura in ipairs({data, unpack(children or {})}) do
+        highestVersion = max(highestVersion, aura.internalVersion or 0)
+        local tocVersion = tonumber(aura.tocversion) or tonumber(data.tocversion)
+        if (aura.internalVersion or 0) > WeakAuras.InternalVersion() and tocVersion
+           and not OptionsPrivate.Private.IsThisGameClient(tocVersion) then
+          otherClientVersion = tocVersion
         end
       end
 
@@ -1644,7 +1652,11 @@ local methods = {
         local highestVersionWarning = AceGUI:Create("Label")
         highestVersionWarning:SetFontObject(GameFontHighlight)
         highestVersionWarning:SetFullWidth(true)
-        highestVersionWarning:SetText(L["This aura was created with a newer version of Musca Auras.\nUpgrade your version of Musca Auras or wait for next release before installing this aura."])
+        if otherClientVersion then
+          highestVersionWarning:SetText(L["This aura was exported from another game client (interface %s), with settings Musca Auras does not read. It cannot be installed."]:format(otherClientVersion))
+        else
+          highestVersionWarning:SetText(L["This aura was created with a newer version of Musca Auras.\nUpgrade your version of Musca Auras or wait for next release before installing this aura."])
+        end
         highestVersionWarning:SetColor(1, 0, 0)
         self:AddChild(highestVersionWarning)
         self.importButton:Hide()

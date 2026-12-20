@@ -8,7 +8,10 @@ Modifications: dldvlpr, GPL-2.0.
 Versions up to 1.12 held code derived from ForeverAuras (Neroxrw, GPL-2.0), a WeakAuras fork for WoW Forever. All
 of it is now rewritten from behavior specifications, without ForeverAuras code, as listed below. The lines still
 shared with ForeverAuras 0.87.6 are fixed by the kept behavior: WoW API calls, saved field names, public names and
-default values. Rewriting them again gives the same lines (2026-10-21 section).
+default values. Rewriting them again gives the same lines (2026-10-21 section). The import fix of 1.24.0 reads the
+ForeverAuras export format (internal version 94, Inverse turned over by their migration 93). Its few lines shared
+with their migration test the same saved fields (`progressSource`, `activeTriggerMode`, `change.property`) and give
+the same expressions.
 The rewrites of 2026-10-04 changed local names and equivalent expressions only. The features "also found in
 ForeverAuras" listed on 2026-10-04 were written for this fork, with ForeverAuras as the behavior reference only.
 Rewritten without ForeverAuras code:
@@ -61,6 +64,67 @@ Specialization data in `WeakAuras/PlayerSpecialization.lua` comes from talentsfo
 too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
+
+## 2026-12-20 (1.24.0)
+
+Tests `Tests/run.lua` (141 scenarios, 0 failed). Not tested in game yet. Code of 1.24.0-beta of 2026-12-17, plus the ForeverAurasImport fix below.
+
+### Added
+- `WeakAuras/RegionTypes/DynamicGroup.lua`: `useChildSize`, `childWidth` and `childHeight` settings, and
+  `Private.ApplyDynamicGroupChildSize`, which gives every child region of the group the same size
+  ("Same Size for All Auras", request #4057). The size is stored in `region.sizeImposedByGroup`, never written to
+  the children's data, so a child gets its own size back when the option is turned off or when it leaves the group.
+  Text auras keep the size of their text.
+- `WeakAurasOptions/RegionOptions/DynamicGroup.lua`: the "Same Size for All Auras" toggle, with its width and height.
+- `WeakAuras/VersionCheck.lua` (new, listed in `WeakAuras/WeakAuras.toc`): sends the Musca Auras version to the group
+  and the guild, out of combat, and prints one chat line a session when someone runs a newer one. A received version
+  is never answered. A version with a suffix (`-beta`) is never compared, so it brings no chat line.
+- `WeakAuras/WeakAuras.lua`: `/wa announce` command, saved as `versionAnnounceOff`, and its line in `/wa help`.
+- `.luacheckrc`: `IsInGuild`, used by `WeakAuras/VersionCheck.lua`.
+- `Tests/Scenarios/112_VersionAnnounce.lua`: version compare, one send per group joined, wait for the end of combat,
+  one chat line a session, no answer to a received version, `/wa announce`.
+
+### Changed
+- `WeakAuras/WeakAuras.lua`: the region set up again by `Private.SetRegion` gets the size imposed by its dynamic
+  group back after `modify`.
+- `WeakAuras/Conditions.lua`: a width or height condition goes back to the size imposed by the dynamic group, not to
+  the aura's own size.
+- `Tests/Scenarios/35_RegionBlocksContract.lua`: case for the size imposed by a dynamic group.
+- `WeakAuras/Locales/*.lua`, `WeakAurasOptions/Locales/*.lua`: texts of the two features.
+- `GUIDE.md`: `/wa announce` in the command list.
+- `WeakAuras/CHANGELOG.md`, `WeakAurasOptions/Changelog.lua`, the five TOC files: 1.24.0 dated 2026-12-20.
+- `DESCRIPTION.md`: rewritten for 1.24, with screenshots from `images/`.
+- `.pkgmeta`: `images` left out of the zip.
+- `TICKETS-PAR-VERSION.md`: 1.24 out on 2026-12-20.
+
+### Fixed
+- `WeakAuras/ForeverAurasImport.lua`: an aura exported on this game client (any patch) by another addon, with an
+  internal version above Musca's and up to 94 (ForeverAuras exports 94), gets internal version 91 even with nothing
+  else to convert, so a group or a plain aura no longer stops the whole import as "created with a newer version".
+  Exports from another game client keep that check, and so does a version above 94: it is neither converted nor
+  lowered, since a newer Musca also exports Modern fields. `WeakAuras/WeakAuras.lua`: a comment on `internalVersion`
+  says the next Musca version must skip 93 and 94. A Modern icon exported
+  from version 93 on gets its Inverse setting, and the Inverse conditions, turned back: Musca hands Inverse straight
+  to the swipe. This turnover applies the rule of their migration 93: the lines shared with it test the same
+  saved fields and give the same expressions. The Modern trigger that gives the display, on group, party or raid, prints
+  a warning when it has a Unit Count rule other than the default, a Match Count rule or one icon per unit (except
+  for "Aura(s) Missing" in their "unaffected" mode): Musca does not read these settings. A trigger entry that is not
+  a table no longer stops the conversion with a Lua error. The warnings are kept by the first aura of the import
+  (`Private.ImportWarnings`) and `Private.IsThisGameClient` tells whether an export comes from this game client.
+- `WeakAurasOptions/OptionsFrames/Update.lua`: the import window lists the import warnings at the top of
+  "Compatibility with WoW Forever:", not only in the chat. An aura above Musca's internal version exported from
+  another game client shows "exported from another game client (interface ...)", not "Upgrade your version of
+  Musca Auras": no update installs it.
+- `WeakAuras/Locales/enUS.lua`, `WeakAuras/Locales/frFR.lua`: text of the other-client message.
+- `WeakAuras/WeakAuras.lua`, `WeakAuras/Locales/enUS.lua`, `WeakAuras/Locales/frFR.lua`: the class pack update
+  message no longer says positions are kept. It says the options and the place of the HUD are kept, and that
+  unticking Group Arrangement keeps the moved blocks.
+- `Tests/Scenarios/16_ForeverAurasImport.lua`: version lowered on the same client only (later patch included),
+  Inverse turned back on Modern icons from version 93 (progress source, active trigger), version above 94 kept and
+  not converted, Modern icon included,
+  warning on unread group rules and none on the defaults or on another trigger, Classic Era export
+  kept, trigger entry that is not a table, warnings kept for the import window and cleared by a clean conversion of the same aura,
+  game client check (Forever 1.70 included, Classic Era excluded).
 
 ## 2026-12-07 (1.23.0)
 

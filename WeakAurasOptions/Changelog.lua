@@ -4,18 +4,25 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '1.24.0-beta',
-  dateString = '2026-12-17',
+  versionString = '1.24.0',
+  dateString = '2026-12-20',
   fullChangeLogUrl = 'https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md',
   highlightText = [==[
 - New: dynamic groups can give all their auras the same size ("Same Size for All Auras")
 - New: a chat line tells you when someone in your group or guild runs a newer Musca Auras (/wa announce to stop it)
-- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.0-beta (2026-12-17):
+- Fixed: auras exported by the latest ForeverAuras import again
+- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.0 (2026-12-20):
 
 New:
 
 - Dynamic groups: "Same Size for All Auras" gives every aura of the group the same width and height, set in the group. The auras keep their own size in their settings and get it back when the option is turned off. Text auras keep the size of their text
 - Musca Auras tells your group and your guild which version you run, out of combat. When someone runs a newer one, a line in the chat says so, once per session. Type /wa announce to stop this message and stop sending your version; type it again to turn it back on
+
+Fixed:
+
+- Auras exported by the latest ForeverAuras import again: they no longer stop on "created with a newer version of Musca Auras". Their Modern icons keep the swipe direction they had. A warning names the Modern group rules Musca does not read (Unit Count, Match Count, one icon per unit)
+- Import warnings now show in the import window, not only in the chat. An aura exported from another game client says so, instead of asking to upgrade Musca Auras
+- The class pack update message no longer says your positions are kept: untick Group Arrangement in the update window to keep the blocks where you moved them
 
 1.23.0 (2026-12-07):
 

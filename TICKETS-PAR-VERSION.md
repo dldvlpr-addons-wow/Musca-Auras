@@ -1,6 +1,6 @@
 # Tickets par version
 
-Établi le 2026-10-27, reclassé le 2026-11-21. 85 tickets : 72 livrés (1.15 à 1.23), 1 clos sans développement (Dette 5), 12 à faire (1.24 à 1.29). L'avancement est dans la section « Déjà fait » de chaque version sortie.
+Établi le 2026-10-27, reclassé le 2026-11-21. 85 tickets : 74 livrés (1.15 à 1.24), 1 clos sans développement (Dette 5), 10 à faire (1.25 à 1.29). L'avancement est dans la section « Déjà fait » de chaque version sortie.
 
 Séries :
 - « Packs » : compléments des packs de classe (8, livrés) ;
@@ -10,7 +10,7 @@ Séries :
 - « Accueil » : accueil du nouveau joueur (4, à faire) ;
 - « Populaire » : demandes populaires de WeakAuras (11, dont les auras cliquables ajoutées le 2026-11-13 ; Populaire 11 livré) ;
 - « API » : API publique pour les modules d'addons tiers (8, ajoutés le 2026-11-21, à faire) ;
-- « Outils » : diagnostic, sauvegardes et outillage de sortie (7, ajoutés le 2026-11-21 ; reste Outils 7).
+- « Outils » : diagnostic, sauvegardes et outillage de sortie (7, ajoutés le 2026-11-21, livrés).
 
 Vérification de référence : `lua5.1 Tests/run.lua` depuis la racine, avec `WOW_UI_SOURCE` pointant sur le source Forever. `luacheck` n'est pas installé sur le poste : il ne tourne qu'en CI (`.github/workflows/lint.yml`).
 
@@ -38,7 +38,7 @@ Vérification de référence : `lua5.1 Tests/run.lua` depuis la racine, avec `WO
 | 1.21 | 2026-11-23 | Fiabilité et diagnostic | Dette 3, Populaire 5, 3, 2, Outils 2, 4 |
 | 1.22 | 2026-11-25 | Édition d'auras et design classique | Populaire 4, 6, Placement 7, Rebranding 9 |
 | 1.23 | 2026-12-07 | Sauvegardes | Outils 5, 6 |
-| 1.24 | à faire | Groupes dynamiques et annonce de version | Populaire 7, Outils 7 |
+| 1.24 | 2026-12-20 | Groupes dynamiques et annonce de version | Populaire 7, Outils 7 |
 | 1.25 | à faire | API : fondations | API 1, 3, 2, 4 |
 | 1.26 | à faire | API : packs, ancrage, triggers | API 5, 6, 7 |
 | 1.27 | à faire | Templates personnalisés | Populaire 8 |
@@ -2278,7 +2278,30 @@ Non testé en jeu : `SUIVI-BUGS-ET-TESTS.md`, étape 19, et `TESTS-1.23.md`.
 
 ## 1.24 : groupes dynamiques et annonce de version
 
+Sortie le 2026-12-20 (1.24.0), après la 1.24.0-beta du 2026-12-17.
+
 Deux M sans lien entre eux, chacun testable seul. Outils 7 : vérifier l'API des messages d'addon avec `wow-api` avant de coder.
+
+### Déjà fait
+
+Entrée du 2026-12-20 (1.24.0) de `CHANGES.md`. Les deux tickets sont codés, banc headless à 141 scénarios, 0 échec.
+Non testé en jeu.
+
+- Populaire 7 : option « Same Size for All Auras » du groupe dynamique, avec largeur et hauteur.
+  `Private.ApplyDynamicGroupChildSize` impose la taille à la région (`region.sizeImposedByGroup`) sans écrire les
+  données des enfants. Les auras texte gardent la taille de leur texte. Une condition de taille revient à la taille
+  imposée. Cas ajouté au scénario `Tests/Scenarios/35_RegionBlocksContract.lua`.
+- Outils 7 : `WeakAuras/VersionCheck.lua` envoie la version au groupe et à la guilde hors combat, ne répond jamais à
+  un message reçu, et affiche une ligne par session quand une version plus récente circule. `/wa announce` coupe
+  l'envoi et l'affichage. Une version à suffixe (`-beta`) n'est pas comparée. Scénario
+  `Tests/Scenarios/112_VersionAnnounce.lua`.
+- Hors ticket, correctif d'import : les auras exportées par ForeverAuras (version interne 94) ne bloquent plus sur
+  « created with a newer version ». Inverse des icônes Modern retourné dès leur version 93. Avertissement sur les
+  règles de groupe Modern que Musca ne lit pas, affiché aussi dans la fenêtre d'import. Aura d'un autre client de
+  jeu : message dédié au lieu de « Upgrade your version ». `WeakAuras/ForeverAurasImport.lua`,
+  `WeakAurasOptions/OptionsFrames/Update.lua`, scénario `Tests/Scenarios/16_ForeverAurasImport.lua`.
+- Hors ticket : le message de mise à jour du pack de classe ne promet plus de garder les positions (décocher
+  Arrangement du Groupe pour garder les blocs déplacés).
 
 ### Ordre
 

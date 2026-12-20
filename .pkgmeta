@@ -27,3 +27,4 @@ ignore:
   - "*.zip"
   - Tests
   - Classes
+  - images
