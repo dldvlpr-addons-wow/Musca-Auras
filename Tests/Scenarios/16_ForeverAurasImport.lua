@@ -239,6 +239,9 @@ return function(test)
     perUnitMode = "unaffected" }))
   convert(GroupIcon("PerUnitWithoutClones", { showClones = false, combinePerUnit = true }))
   convert(GroupIcon("MatchWithoutCount", { useMatch_count = true }))
+  -- New Aura(s) does not read these rules: their name secretGained, renamed before the check, and Musca's name
+  convert(GroupIcon("GainedCount", { secretGained = true, useGroup_count = true, group_countOperator = ">=", group_count = "3" }))
+  convert(GroupIcon("NewAuraCount", { secretNewAura = true, useGroup_count = true, group_countOperator = ">=", group_count = "3" }))
   local otherTrigger = GroupIcon("OtherTrigger", { unit = "player" })
   otherTrigger.triggers[2] = { trigger = { type = "secretAura", unit = "group", useGroup_count = true,
     group_countOperator = "==", group_count = "0" }, untrigger = {} }

@@ -65,6 +65,16 @@ too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
 
+## 2026-12-22
+
+Tests `Tests/run.lua` (141 scenarios, 0 failed). Not tested in game yet.
+
+### Fixed
+- `WeakAuras/ForeverAurasImport.lua`: `HasUnreadGroupRule` tests `secretNewAura`, the name their `secretGained` has
+  after `RenameFields`, so a ForeverAuras "New Aura(s)" trigger no longer gets the Unit Count, Match Count and one
+  icon per unit warning.
+- `Tests/Scenarios/16_ForeverAurasImport.lua`: no warning on a New Aura(s) trigger, under their name and under Musca's.
+
 ## 2026-12-20 (1.24.0)
 
 Tests `Tests/run.lua` (141 scenarios, 0 failed). Not tested in game yet. Code of 1.24.0-beta of 2026-12-17, plus the ForeverAurasImport fix below.

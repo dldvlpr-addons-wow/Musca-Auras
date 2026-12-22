@@ -246,8 +246,9 @@ local groupUnits = {group = true, party = true, raid = true}
 -- "unaffected" mode, which Musca draws the same way, are not reported. With "first active", the trigger active in
 -- game is not known at import: trigger 1 is checked.
 local function HasUnreadGroupRule(data, trigger, index)
+  -- Called after RenameFields: their secretGained is already Musca's secretNewAura here.
   if trigger.type ~= "secretAura" or not groupUnits[trigger.unit] or trigger.secretShowOn == "showAlways"
-     or trigger.secretGained then
+     or trigger.secretNewAura or trigger.secretGained then
     return false
   end
   local source = type(data.progressSource) == "table" and tonumber(data.progressSource[1]) or -1
