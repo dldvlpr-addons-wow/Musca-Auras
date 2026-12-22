@@ -65,7 +65,7 @@ too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
 
-## 2026-12-22
+## 2026-12-22 (1.24.1)
 
 Tests `Tests/run.lua` (141 scenarios, 0 failed). Not tested in game yet.
 

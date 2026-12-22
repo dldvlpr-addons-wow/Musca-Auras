@@ -1,3 +1,12 @@
+# Musca Auras 1.24.1 (2026-12-22)
+
+Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
+
+## Fixed
+
+- Auras imported from ForeverAuras with a "New Aura(s)" trigger on group units no longer get the warning about
+  Unit Count, Match Count and one icon per unit: Musca Auras reads these triggers.
+
 # Musca Auras 1.24.0 (2026-12-20)
 
 Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).

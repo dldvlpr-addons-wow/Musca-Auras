@@ -4,14 +4,18 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '1.24.0',
-  dateString = '2026-12-20',
+  versionString = '1.24.1',
+  dateString = '2026-12-22',
   fullChangeLogUrl = 'https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md',
   highlightText = [==[
-- New: dynamic groups can give all their auras the same size ("Same Size for All Auras")
-- New: a chat line tells you when someone in your group or guild runs a newer Musca Auras (/wa announce to stop it)
-- Fixed: auras exported by the latest ForeverAuras import again
-- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.0 (2026-12-20):
+- Fixed: ForeverAuras "New Aura(s)" triggers no longer get the group rules warning at import
+- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.1 (2026-12-22):
+
+Fixed:
+
+- Auras imported from ForeverAuras with a "New Aura(s)" trigger on group units no longer get the warning about Unit Count, Match Count and one icon per unit: Musca Auras reads these triggers
+
+1.24.0 (2026-12-20):
 
 New:
 
