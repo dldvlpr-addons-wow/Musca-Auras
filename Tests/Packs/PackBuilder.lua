@@ -396,8 +396,23 @@ function Pack.Build(spec)
         Requirements(entry, { size = size, fallback = CooldownTrigger(entry.spell),
         idle = true }))
     end
-    return Icon(holder, entry.name, CooldownTrigger(entry.spell),
+    local trigger = CooldownTrigger(entry.spell)
+    local data = Icon(holder, entry.name, trigger,
       Requirements(entry, { size = size, conditions = { noMana, outOfRange }, idle = true }))
+    if entry.highlightReady and not FOREVER_AURAS then
+      -- Only the spell's own cooldown should interrupt the ready glow.
+      trigger.use_showgcd, trigger.use_hidegcdtext = false, nil
+      data.cooldownSwipe, data.cooldownTextDisabled = true, false
+      local glow = {}
+      for key, value in pairs(GLOW) do glow[key] = value end
+      glow.glow, glow.glowLength = false, 8
+      glow.useGlowColor, glow.glowColor = true, {1, 0.82, 0.12, 1}
+      data.subRegions[#data.subRegions + 1] = glow
+      data.conditions[#data.conditions + 1] = { check = { trigger = -2, variable = "AND", checks = {
+          { trigger = -1, variable = "incombat", value = 1 }, { trigger = 1, variable = "onCooldown", value = 0 } } },
+        changes = { { property = "sub." .. #data.subRegions .. ".glow", value = true } } }
+    end
+    return data
   end
 
   local function AuraIcon(holder, label, entry, unit, kind, noGlow)

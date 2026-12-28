@@ -3,7 +3,8 @@
 Fichiers : `PackVoleur.lua` (données), `PackVoleur.txt` (chaîne encodée). Préfixe d'uid `mcRogueV1`. IDs tirés de `Classes/Rogue.md` (DB2 1.60.1.70245).
 
 ## Contenu
-- Rotation : Sinister Strike, Backstab, Mutilate, Hemorrhage, Ambush, Eviscerate, Ghostly Strike.
+- The main row includes Sinister Strike, Shank, Backstab, Mutilate, Hemorrhage, Ambush, Eviscerate and Ghostly Strike.
+  In Musca Auras, Shank shows its own countdown and glows gold while off cooldown in combat.
 - Cooldowns : Kick, Blind, Feint, Kidney Shot, Gouge, Vanish, Sprint, Evasion, Adrenaline Rush, Blade Flurry, Cold Blood, Preparation, Premeditation, Distract, Stealth. Les doublons de nom avec un buff portent le suffixe « (cooldown) » (identifiants uniques exigés).
 - Procs : Riposte (Action Usable).
 - Buffs : Slice and Dice, Blade Flurry, Adrenaline Rush, Cold Blood, Premeditation, Sprint, Stealth, Vanish.

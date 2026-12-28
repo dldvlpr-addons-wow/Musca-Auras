@@ -24,6 +24,7 @@ return Pack.Build({
   class = "ROGUE", name = "Rogue", prefix = "mcRogueV1",
   rotation = {
     { name = "Sinister Strike", spell = 1752 },
+    { name = "Shank", spell = 1329283, highlightReady = true },
     { name = "Backstab", spell = 53 },
     { name = "Mutilate", spell = 399956 },
     { name = "Hemorrhage", spell = 16511 },
