@@ -1,3 +1,13 @@
+# Musca Auras 1.24.3 (2027-01-01)
+
+Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).
+
+## Fixed
+
+- A wand shot no longer hides the icon of a ready spell, nor shows a ready spell as on cooldown. Your auras need no
+  change.
+- A potion or a trinket used during a wand shot, or combat that ends during one, no longer makes these icons blink.
+
 # Musca Auras 1.24.2 (2026-12-27)
 
 Based on WeakAuras 5.22.0. Every changed file is listed in [CHANGES.md](https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md).

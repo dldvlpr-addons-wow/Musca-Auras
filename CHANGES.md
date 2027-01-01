@@ -65,7 +65,7 @@ too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
 
-## 2026-12-27
+## 2027-01-01 (1.24.3)
 
 Tests `Tests/run.lua` (143 scenarios, 0 failed). Not tested in game yet.
 
@@ -85,6 +85,8 @@ Tests `Tests/run.lua` (143 scenarios, 0 failed). Not tested in game yet.
 - `Tests/Scenarios/114_WandShotAuraVisibility.lua` (new): icons with Show "On Ready" and "On Cooldown", with and without
   Show GCD, do not change during wand shots, on a ready spell and on a running cooldown, nor when a
   potion is used or combat ends during a shot.
+- `*/*.toc`, `WeakAuras/CHANGELOG.md`, `WeakAurasOptions/Changelog.lua`: version 1.24.3. `CLASS_PACK_VERSION` stays
+  1.24.2: no pack changed.
 
 ## 2026-12-27 (1.24.2)
 

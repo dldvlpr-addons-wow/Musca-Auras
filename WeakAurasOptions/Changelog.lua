@@ -4,13 +4,19 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '1.24.2',
-  dateString = '2026-12-27',
+  versionString = '1.24.3',
+  dateString = '2027-01-01',
   fullChangeLogUrl = 'https://github.com/dldvlpr-addons-wow/Musca-Auras/blob/main/CHANGES.md',
   highlightText = [==[
-- Fixed: a wand shot no longer makes a spell on cooldown show as ready
-- Class packs: the "5 sec rule" bar starts on every spell that costs mana. Update your class pack to get it
-- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.2 (2026-12-27):
+- Fixed: a wand shot no longer hides a ready spell, nor shows it as on cooldown
+- Discord: https://discord.gg/EyYpyMq2km]==],  commitText = [==[1.24.3 (2027-01-01):
+
+Fixed:
+
+- A wand shot no longer hides the icon of a ready spell, nor shows a ready spell as on cooldown. Your auras need no change
+- A potion or a trinket used during a wand shot, or combat that ends during one, no longer makes these icons blink
+
+1.24.2 (2026-12-27):
 
 Fixed:
 
