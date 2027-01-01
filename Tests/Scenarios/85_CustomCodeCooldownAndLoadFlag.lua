@@ -136,6 +136,34 @@ return function(test)
   test.Environment.Advance(3)
   private.ScanEventsByID = ScanEventsByID
   assert(readyEvents == 1, "READY fired " .. readyEvents .. " time(s) at the end of the cooldown")
+
+  -- Ready spell in combat: a shot whose timer is not flagged as a GCD leaves it ready, without a new READY.
+  test.Environment.Advance(4)
+  assert(WeakAuras.IsSpellReady(SPELL) == true, "spell not ready before the shots")
+  readyEvents = 0
+  private.ScanEventsByID = function(event, id, ...)
+    if event == "SPELL_COOLDOWN_READY" and id == SPELL then readyEvents = readyEvents + 1 end
+    return ScanEventsByID(event, id, ...)
+  end
+  for shot = 1, 3 do
+    cooldown = { startTime = Wrap(GetTime()), duration = Wrap(1.5), isEnabled = true, modRate = 1, isActive = true,
+      isOnGCD = false }
+    cooldownDuration = Units.NewDuration()
+    cooldownDuration:SetTimeFromStart(GetTime(), 1.5)
+    test.Frames.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 5019)
+    test.Frames.Fire("SPELL_UPDATE_COOLDOWN")
+    test.Environment.Advance(0.3)
+    local start, length = WeakAuras.GetSpellCooldown(SPELL)
+    assert(start == 0 and length == 0, "ready spell on cooldown at shot " .. shot)
+    test.Environment.Advance(1.2)
+    cooldown = idle
+    test.Frames.Fire("SPELL_UPDATE_COOLDOWN")
+    test.Environment.Advance(0.3)
+    assert(WeakAuras.IsSpellReady(SPELL) == true, "ready spell lost after shot " .. shot)
+  end
+  private.ScanEventsByID = ScanEventsByID
+  assert(readyEvents == 0, "READY fired by a shot on a ready spell")
+
   cooldown, shoot = realCooldown, idle
   cooldownDuration = Units.NewDuration()
   cooldownDuration:SetTimeFromStart(cooldown.startTime, cooldown.duration)

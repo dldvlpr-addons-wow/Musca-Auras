@@ -2661,6 +2661,7 @@ do
 
     if duration > 0 then
       if (startTime == gcdStart and duration == gcdDuration) or (duration == shootDuration and startTime == shootStart)
+        or ShowsWandTimer(id, startTime, duration)
       then
         -- GCD cooldown, this could mean that the spell reset!
         -- A wand shot hides the real cooldown behind its own timer: no reset then.

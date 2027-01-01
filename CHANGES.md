@@ -65,6 +65,27 @@ too, see `WeakAuras/SpellRankData-LICENSE.txt`.
 
 This file lists every file changed from the upstream 5.22.0 release, as required by GPL-2.0 section 2a.
 
+## 2026-12-27
+
+Tests `Tests/run.lua` (143 scenarios, 0 failed). Not tested in game yet.
+
+### Fixed
+
+- `WeakAuras/SecretSpellCooldown.lua`, `WeakAuras/SpellCooldownState.lua`: a wand shot no longer hides a spell that is
+  ready. The timer the shot puts on every spell is not always flagged as a global cooldown, and the
+  "Cooldown/Charges/Count" trigger took it for a real cooldown in combat. A cast of the spell, or of another spell
+  the player knows after the shot, still starts a real cooldown; a potion or a trinket does not. A cooldown known
+  before combat, a spell known only by the pet and a disabled spell (Inner Focus while its buff is up) are never read
+  as ready because of a shot.
+- `WeakAuras/GenericTrigger.lua`: when combat ends during a wand shot, the timer of the shot is no longer recorded as
+  the cooldown of a ready spell.
+- `Tests/Scenarios/32_SecretTriggerContract.lua`, `Tests/Scenarios/85_CustomCodeCooldownAndLoadFlag.lua`: shots on a
+  ready spell, own cast and shared cooldown between two shots, event before the shot, repeated
+  readings during a shot, pet spell, disabled spell, cooldown over during the shots.
+- `Tests/Scenarios/114_WandShotAuraVisibility.lua` (new): icons with Show "On Ready" and "On Cooldown", with and without
+  Show GCD, do not change during wand shots, on a ready spell and on a running cooldown, nor when a
+  potion is used or combat ends during a shot.
+
 ## 2026-12-27 (1.24.2)
 
 Tests `Tests/run.lua` (142 scenarios, 0 failed). Not tested in game yet.

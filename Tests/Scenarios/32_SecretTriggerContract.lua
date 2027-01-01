@@ -679,7 +679,177 @@ return function(test)
   Shoot(RANKED)
   Same(details.data[RANKED].secretReady, false, "cooldown of another rank during a shot")
   Same(details.data[RANKED].secretGCDOnly, nil, "cooldown of another rank is not GCD only")
-  for _, spellId in ipairs({ MASKED, KNOWN, RANKED }) do
+  -- ready spell, and a shot whose timer is not flagged as a GCD: the spell stays ready
+  local READY, SHARED = 710, 711
+  local function ShootUnflagged(spellId)
+    handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 5019)
+    infos[spellId] = { isActive = true, isEnabled = true, isOnGCD = false }
+    handler(true, "SPELL_UPDATE_COOLDOWN", 5019)
+    details:UpdateSecretReady(spellId)
+  end
+  Clock.Advance(4)
+  details.data[READY] = { secret = true }
+  infos[READY] = { isActive = false, isEnabled = true }
+  details:UpdateSecretReady(READY)
+  sentBefore = #sent
+  for shot = 1, 4 do
+    ShootUnflagged(READY)
+    Same(details.data[READY].secretGCDOnly, true, "ready spell at unflagged shot " .. shot)
+    Same(private.SpellCooldownState.IsGCDOnly(READY), true, "no cooldown shown at unflagged shot " .. shot)
+    Clock.Advance(1.8)
+    if shot > 2 then
+      infos[READY] = { isActive = false, isEnabled = true }
+      details:UpdateSecretReady(READY)
+      Same(details.data[READY].secretReady, true, "ready between two shots")
+    end
+  end
+  Same(#sent, sentBefore, "shots on a ready spell fire no READY")
+
+  -- its own cast between two shots starts a real cooldown
+  ShootUnflagged(READY)
+  Clock.Advance(1.6)
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", READY)
+  details:UpdateSecretReady(READY)
+  Same(details.data[READY].secretGCDOnly, nil, "cast after a shot is a real cooldown")
+  Same(private.SpellCooldownState.IsGCDOnly(READY), false, "real cooldown shown after the cast")
+  Clock.Advance(1.6)
+  ShootUnflagged(READY)
+  Same(details.data[READY].secretReady, false, "real cooldown kept at the next shot")
+  Same(details.data[READY].secretGCDOnly, nil, "real cooldown is not GCD only at the next shot")
+
+  -- cooldown shared with another spell cast after the shot
+  Override(WeakAuras, "IsSpellKnown", function(spellId, pet) return not pet and spellId == 712 end)
+  details.data[SHARED] = { secret = true }
+  infos[SHARED] = { isActive = false, isEnabled = true }
+  details:UpdateSecretReady(SHARED)
+  ShootUnflagged(SHARED)
+  Clock.Advance(1.6)
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 712)
+  details:UpdateSecretReady(SHARED)
+  Same(details.data[SHARED].secretGCDOnly, nil, "shared cooldown is a real one")
+  Clock.Advance(1.6)
+  ShootUnflagged(SHARED)
+  Same(details.data[SHARED].secretGCDOnly, nil, "shared cooldown kept at the next shot")
+
+  -- the cooldown event comes before the shot
+  local EARLY = 716
+  Clock.Advance(4)
+  details.data[EARLY] = { secret = true }
+  infos[EARLY] = { isActive = false, isEnabled = true }
+  details:UpdateSecretReady(EARLY)
+  Clock.Advance(1)
+  infos[EARLY] = { isActive = true, isEnabled = true, isOnGCD = false }
+  details:UpdateSecretReady(EARLY)
+  Same(details.data[EARLY].secretGCDOnly, nil, "shot not known yet")
+  local checksBefore = #checks
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 5019)
+  Same(#checks > checksBefore, true, "the shot rechecks the spell")
+  details:UpdateSecretReady(EARLY)
+  Same(details.data[EARLY].secretGCDOnly, true, "ready spell once the shot is known")
+  details:ClearSecretReady(EARLY)
+
+  -- a long readable timer is not the one of a shot
+  local LONG = 717
+  details.data[LONG] = { secret = true }
+  infos[LONG] = { isActive = false, isEnabled = true }
+  details:UpdateSecretReady(LONG)
+  local noDuration = C_Spell.GetSpellCooldownDuration
+  C_Spell.GetSpellCooldownDuration = function() return Timer(8, 8) end
+  ShootUnflagged(LONG)
+  Same(details.data[LONG].secretGCDOnly, nil, "long timer is a real cooldown")
+  C_Spell.GetSpellCooldownDuration = noDuration
+  details:ClearSecretReady(LONG)
+
+  -- first secret reading during a shot: only a spell last read as ready stays ready
+  local OPENER, RUNNING, UNSEEN = 713, 714, 715
+  Clock.Advance(4)
+  details.data[OPENER] = { secret = true, lastReadyAt = GetTime() }
+  details.data[RUNNING] = { secret = true, lastReadyAt = GetTime() - 5 }
+  details.spellCdsOnlyCooldown.expirationTime[RUNNING] = GetTime() + 5
+  details.data[UNSEEN] = { secret = true }
+  for spellId, expected in pairs({ [OPENER] = true, [RUNNING] = false, [UNSEEN] = false }) do
+    ShootUnflagged(spellId)
+    for reading = 1, 3 do
+      Same(details.data[spellId].secretGCDOnly == true, expected, "reading " .. reading .. ", spell " .. spellId)
+      Clock.Advance(0.1)
+      details:UpdateSecretReady(spellId)
+    end
+  end
+  Clock.Advance(1)
+  Shoot(RUNNING)
+  details:UpdateSecretReady(RUNNING)
+  Same(details.data[RUNNING].secretGCDOnly, nil, "known cooldown kept at a flagged shot")
+
+  local function StartReady(spellId)
+    details.data[spellId] = { secret = true }
+    infos[spellId] = { isActive = false, isEnabled = true }
+    details:UpdateSecretReady(spellId)
+  end
+
+  -- cast just before the shot, no reading in between
+  local QUICK = 718
+  Clock.Advance(4)
+  StartReady(QUICK)
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", QUICK)
+  Clock.Advance(0.5)
+  ShootUnflagged(QUICK)
+  Same(details.data[QUICK].secretGCDOnly, nil, "cast just before the shot is a real cooldown")
+
+  -- its cooldown ends during shots without a gap: ready, and READY fires once the shots stop
+  sentBefore = #sent
+  for _ = 1, 6 do
+    Clock.Advance(2)
+    ShootUnflagged(QUICK)
+  end
+  Same(details.data[QUICK].secretGCDOnly, true, "ready past the base cooldown")
+  infos[QUICK] = { isActive = false, isEnabled = true }
+  details:UpdateSecretReady(QUICK)
+  Same(#sent, sentBefore + 1, "READY fired once after the real cooldown")
+
+  -- a pet cast is not seen: the cooldown is taken as a real one
+  local PET = 719
+  StartReady(PET)
+  Override(WeakAuras, "IsSpellKnown", function(spellId, pet) return pet and spellId == PET end)
+  ShootUnflagged(PET)
+  Same(details.data[PET].secretGCDOnly, nil, "pet spell is never wand only")
+  Clock.Advance(2)
+  Shoot(PET)
+  Same(details.data[PET].secretGCDOnly, nil, "pet spell cooldown kept at a flagged shot")
+
+  -- disabled spell: not ready during a shot, and its cooldown starts when it is enabled again
+  local DISABLED = 720
+  Clock.Advance(4)
+  StartReady(DISABLED)
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 5019)
+  infos[DISABLED] = { isActive = true, isEnabled = false }
+  details:UpdateSecretReady(DISABLED)
+  Same(details.data[DISABLED].secretGCDOnly, nil, "disabled spell is not ready during a shot")
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", DISABLED)
+  Clock.Advance(9)
+  details:UpdateSecretReady(DISABLED)
+  Clock.Advance(2)
+  ShootUnflagged(DISABLED)
+  Same(details.data[DISABLED].secretGCDOnly, nil, "cooldown counted from the end of the disabled state")
+
+  -- prepared before combat, first read disabled during a shot: its later cooldown is a real one
+  local PREPARED = 721
+  Clock.Advance(4)
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", PREPARED)
+  Clock.Advance(1)
+  details.data[PREPARED] = { secret = true, lastReadyAt = GetTime() }
+  handler(true, "UNIT_SPELLCAST_SUCCEEDED", "player", "castGUID", 5019)
+  infos[PREPARED] = { isActive = false, isEnabled = false }
+  details:UpdateSecretReady(PREPARED)
+  Clock.Advance(2)
+  Shoot(PREPARED)
+  Same(details.data[PREPARED].secretGCDOnly, nil, "cooldown after the disabled state kept at a flagged shot")
+  Clock.Advance(4)
+  infos[PREPARED] = { isActive = false, isEnabled = true }
+  sentBefore = #sent
+  details:UpdateSecretReady(PREPARED)
+  Same(#sent, sentBefore + 1, "READY fired at the end of that cooldown")
+  for _, spellId in ipairs({ MASKED, KNOWN, RANKED, READY, SHARED, OPENER, RUNNING, UNSEEN,
+    QUICK, PET, DISABLED, PREPARED }) do
     details:ClearSecretReady(spellId)
   end
   C_Spell.GetSpellCooldownDuration = function(spellId) return cooldowns[spellId] end

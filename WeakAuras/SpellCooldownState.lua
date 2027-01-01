@@ -20,6 +20,8 @@ local gcdFlags, gcdFlagSince = {}, {}
 local castAfterShot, lastCastAt = {}, {}
 local wandSnapshots, wandSnapshotAt = {}, {}
 local wandShotAt, wandLastShotUpdate = NEVER, NEVER
+local otherCastAt = NEVER
+local wandOnly = {}
 local wandUsed = false
 local emptyDuration
 local selectCurves = {}
@@ -137,6 +139,7 @@ function SpellCooldownState.ClearWandHold()
   wipe(castAfterShot)
   wipe(wandSnapshots)
   wipe(wandSnapshotAt)
+  wipe(wandOnly)
   wandShotAt, wandLastShotUpdate = NEVER, NEVER
 end
 local ClearWandHold = SpellCooldownState.ClearWandHold
@@ -158,6 +161,10 @@ function SpellCooldownState.NotePlayerCast(spellID)
     RecordShot()
   else
     lastCastAt[spellID] = GetTime()
+    -- A potion or a trinket is not a spell of the player: it shares no cooldown with one.
+    if WeakAuras.IsSpellKnown(spellID) then
+      otherCastAt = GetTime()
+    end
     castAfterShot[spellID] = true
     wandSnapshotAt[spellID] = nil
   end
@@ -181,6 +188,19 @@ function SpellCooldownState.IsWandHeld(spellID)
   return spellID ~= SHOOT and GetTime() - wandShotAt < HOLD_WINDOW and not castAfterShot[spellID]
 end
 local IsWandHeld = SpellCooldownState.IsWandHeld
+
+-- Time of the last wand shot, nil when it no longer explains the timer of the
+-- spell: too old, or followed by another spell of the player, which can share its cooldown.
+function SpellCooldownState.GetExplainingShot(spellID)
+  if IsWandHeld(spellID) and otherCastAt < wandShotAt then
+    return wandShotAt
+  end
+end
+
+-- The active timer of the spell is only the one of a wand shot.
+function SpellCooldownState.SetWandOnly(spellID, value)
+  wandOnly[spellID] = value or nil
+end
 
 function SpellCooldownState.GetWandHoldEnd()
   return wandShotAt + HOLD_WINDOW
@@ -208,6 +228,9 @@ local function GCDOnly(spellID, durationWithoutGCD)
   local info = CooldownInfo(spellID)
   if not info or PlainBoolean(info.isActive) ~= true or PlainBoolean(info.isEnabled) == false then
     return false
+  end
+  if wandOnly[spellID] and IsWandHeld(spellID) then
+    return true
   end
   if durationWithoutGCD then
     local ok, isZero = pcall(Zero, durationWithoutGCD)
